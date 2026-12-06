@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kaizen">
-<meta name="theme-color" content="#2563ff">
+<meta name="theme-color" content="#0b0c0e">
 <title>Kaizen</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -44,8 +44,8 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inheri
 .top{position:sticky;top:0;z-index:8;padding-top:env(safe-area-inset-top);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);background:light-dark(rgb(244 243 239/.72),rgb(10 11 13/.66))}
 .top .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
 .brand{display:flex;align-items:center;gap:10px;font:800 21px 'Plus Jakarta Sans',sans-serif;letter-spacing:-.03em}
-.mark{width:32px;height:32px;border-radius:10px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 16px -6px rgb(37 99 255/.7)}
-.mark svg{width:18px;height:18px;fill:#fff}
+.mark{width:34px;height:34px;border-radius:10px;background:#0b0c0e;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgb(255 255 255/.08),0 6px 16px -8px rgb(37 99 255/.6)}
+.mark svg{width:26px;height:26px}
 .ibtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:var(--sh)}
 .ibtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 main{display:grid;gap:14px;padding-top:4px}
@@ -78,7 +78,7 @@ ol.exlist{list-style:none;padding:0;margin:12px 0 0;counter-reset:e;display:grid
 .exlist b{font-weight:600;grid-column:2}.exlist span{grid-column:2;color:var(--mute);font-size:14px}.exlist small{grid-column:2;font-size:13px;color:var(--acct);margin-top:2px}
 .exlist button{grid-column:3;grid-row:1/span 2;align-self:center}
 </style>
-<header class=top><div class="wrap"><div class=brand><span class=mark><svg viewBox="0 0 24 24"><rect x="3" y="14" width="5" height="7" rx="1.5"/><rect x="9.5" y="9" width="5" height="12" rx="1.5"/><rect x="16" y="3" width="5" height="18" rx="1.5"/></svg></span>Kaizen</div>
+<header class=top><div class="wrap"><div class=brand><span class=mark><svg viewBox="0 0 32 32" aria-hidden=true><rect x="5" y="15" width="22" height="2" rx="1" fill="#e9eef7"/><rect x="7.5" y="10" width="3.5" height="12" rx="1.5" fill="url(#kb)"/><rect x="21" y="10" width="3.5" height="12" rx="1.5" fill="url(#kb)"/><rect x="4" y="12.5" width="2.5" height="7" rx="1" fill="#2563ff"/><rect x="25.5" y="12.5" width="2.5" height="7" rx="1" fill="#2563ff"/><defs><linearGradient id="kb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9bff"/><stop offset="1" stop-color="#2563ff"/></linearGradient></defs></svg></span>Kaizen</div>
 <button class=ibtn data-act=settings id=setb hidden aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
 <span id=sub hidden></span>
 
@@ -211,6 +211,18 @@ details.hist{border-top:1px solid var(--line);padding:12px 0}details.hist summar
 .mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mic.on{background:#e5484d;box-shadow:0 0 0 0 rgb(229 72 77/.5);animation:pulse 1.4s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 14px rgb(229 72 77/0)}100%{box-shadow:0 0 0 0 rgb(229 72 77/0)}}
+
+.today{padding:22px}.today h2{font-size:clamp(32px,9vw,42px);margin:8px 0 14px}
+.th{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wkpill{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--chip);color:var(--mute)}
+.tstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:18px;background:var(--card2)}
+.tstats div{padding:12px 14px}.tstats div+div{border-left:1px solid var(--line)}
+.tstats b{display:block;font:800 24px/1.1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em}.tstats span{font-size:12px;color:var(--mute)}
+.today .big{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;min-height:60px;font-size:19px}
+.today .big svg{width:20px;height:20px;fill:#fff}
+.tswitch{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.tswitch>span{font-size:12px;font-weight:600;color:var(--mute)}
+.tswitch .chip{min-height:34px;font-size:13px;padding:0 12px}
+.tlast{margin:6px 0 0;font-size:13px;color:var(--mute)}
 @media(max-width:420px){.nhero{flex-direction:column;align-items:stretch}.ringw{align-self:center}}
 </style>
 <svg width=0 height=0 style="position:absolute" aria-hidden=true><defs><linearGradient id=kg x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="#2563ff"/><stop offset=1 stop-color="#22b8ff"/></linearGradient></defs></svg>
@@ -622,12 +634,17 @@ function planSummary(p){const P=gen(p),v=planVol(P),w=p.w,tdee=estTDEE(p,w),t=go
 
 function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.days.length,d=P.days[di],last=S.sessions[S.sessions.length-1],t=targets(),ft=dayTot(today());
   const mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));const wk=S.sessions.filter(s=>s.date>=ymd(mon)).length,st=deloadOn()?[]:stalled();
-  return`${calStrip()}${backupDue()?`<section class=banner><b>Time for your backup</b><p class=mute>Your data lives only on this phone. Save a copy so you never lose it. In the share sheet, choose Save to Files → On My iPhone to keep it offline.</p><div class=daytools><button class=btn data-act=dl>Back up now</button><button class="ghost sm" data-act=bsnooze>Tomorrow</button></div></section>`:''}${deloadOn()?`<section class=banner><b>Deload week</b><p class=mute>Half the sets at about 10% lighter, until ${fmtD(addDays(S.deload,7))}.</p><button class="ghost sm" data-act=deloadoff>End deload</button></section>`:st.length>=3?`<section class=banner><b>Recovery check</b><p class=mute>${st.length} lifts have stopped improving for 3 sessions. A lighter week (half the sets, about 10% less weight) can help you recover. Research on deloads is limited, so this is optional.</p><button class="ghost sm" data-act=deload>Start a deload week</button></section>`:''}
-  <section class="card hero"><p class=kick>Day ${di+1} of ${P.days.length} · this week ${wk}/${S.profile.days}</p><h2>${esc(d.name)}</h2>
-  <div class=chips>${P.days.map((x,i)=>`<button class="chip ${i===di?'on':''}" data-act=pick data-i=${i}>${i+1}. ${esc(x.name)}</button>`).join('')}</div>
-  <ol class=exlist>${d.ex.filter(x=>X[x.id]).map(x=>{const e=X[x.id],s=suggest(x);return`<li><b>${esc(e.n)}</b><span>${x.sets} × ${s.r||x.lo} reps${s.w?` · ${fmtN(s.w)} kg`:''} · ${s.rir} RIR</span><small>${esc(s.note)}</small></li>`}).join('')}</ol>
-  ${d.ex.length?'<button class=big data-act=start>Start workout</button>':'<p class=mute>This day has no exercises yet. Add some in the Program tab.</p>'}
-  ${last?`<p class=mute>Last workout: ${fmtD(last.date)} · ${esc(last.name)}</p>`:''}</section>
+  const ex=d.ex.filter(x=>X[x.id]),sets=ex.reduce((a,x)=>a+x.sets,0),mins=Math.round(ex.reduce((a,x)=>a+x.sets*(x.rest+45),0)/60/5)*5;
+  const banners=`${backupDue()?`<section class=banner><b>Time for your backup</b><p class=mute>Your data lives only on this phone. Save a copy so you never lose it. In the share sheet, choose Save to Files → On My iPhone to keep it offline.</p><div class=daytools><button class=btn data-act=dl>Back up now</button><button class="ghost sm" data-act=bsnooze>Tomorrow</button></div></section>`:''}${deloadOn()?`<section class=banner><b>Deload week</b><p class=mute>Half the sets at about 10% lighter, until ${fmtD(addDays(S.deload,7))}.</p><button class="ghost sm" data-act=deloadoff>End deload</button></section>`:st.length>=3?`<section class=banner><b>Recovery check</b><p class=mute>${st.length} lifts have stopped improving for 3 sessions. A lighter week (half the sets, about 10% less weight) can help you recover. Research on deloads is limited, so this is optional.</p><button class="ghost sm" data-act=deload>Start a deload week</button></section>`:''}`;
+  return`<section class="card hero today"><div class=th><p class=kick>Day ${di+1} of ${P.days.length}</p><span class=wkpill>${wk}/${S.profile.days} this week</span></div>
+  <h2>${esc(d.name)}</h2>
+  ${ex.length?`<div class=tstats><div><b>${ex.length}</b><span>exercises</span></div><div><b>${sets}</b><span>sets</span></div><div><b>~${mins}</b><span>min</span></div></div>
+  <button class=big data-act=start><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8 5.5v13l10.5-6.5z"/></svg>Start workout</button>`:'<p class=mute>This day has no exercises yet. Add some in the Program tab.</p>'}
+  <div class=tswitch><span>Switch day</span><div class=chips>${P.days.map((x,i)=>`<button class="chip ${i===di?'on':''}" data-act=pick data-i=${i}>${esc(x.name)}</button>`).join('')}</div></div>
+  ${last?`<p class=tlast>Last workout · ${fmtD(last.date)} · ${esc(last.name)}</p>`:''}</section>
+  ${banners}${calStrip()}
+  ${ex.length?`<section class=card><div class=dayh><h3>Today's plan</h3><span class=mute>${ex.length} exercises</span></div>
+  <ol class=exlist>${ex.map(x=>{const e=X[x.id],s=suggest(x);return`<li><b>${esc(e.n)}</b><span>${x.sets} × ${s.r||x.lo} reps${s.w?` · ${fmtN(s.w)} kg`:''} · ${s.rir} RIR</span><small>${esc(s.note)}</small></li>`}).join('')}</ol></section>`:''}
   <section class=card><div class=dayh><h3>Today's food</h3><button class="ghost sm" data-tab2=food>Open diary</button></div>
   ${mrow('Calories',ft.kcal,t.kcal,'kcal')}${mrow('Protein',ft.p,t.pro,'g')}</section>`}
 const elapsed=()=>S.active?mmss(Math.floor((Date.now()-S.active.start)/1000)):'';
