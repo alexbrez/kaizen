@@ -35,6 +35,8 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 - **Exercises to avoid.** Exclude any exercise, or use presets for sore wrists, shoulders, knees or lower back. Kaizen swaps in safe alternatives automatically.
 - **Fully editable program.** Change sets, rep ranges, rest and notes, reorder or swap exercises, add days, or create your own exercises.
 - **Animated exercise demos** for every exercise, with setup, movement and "avoid" cues (original illustrations, drawn in code, no downloads).
+- **Training blocks** of 6 weeks. Main compound lifts stay fixed so progress can be tracked; at the end of each block Kaizen offers to swap isolation exercises for new variations of the same muscles.
+- **Mobility routines** of 5, 10 or 15 minutes (full body, hips & lower back, shoulders & upper back, legs & ankles), with a guided timer and animated moves. Each length is its own hand-built routine that covers the whole area, not one list cut short. Pick your rest days and they appear on Today.
 - **Rest timer, deload suggestions and a weekly calendar.**
 - **Automatic weekly snapshots and backup reminders**, so your data is never lost.
 
@@ -49,6 +51,7 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 - **Weight trend** with a 7-day average, plus feedback on your rate of change.
 - **7,800+ foods** from the USDA database, searchable offline, with real serving sizes ("1 large egg", "1 cup, sliced").
 - *My foods*, quick add, and "Same as yesterday".
+- **Supplements tab:** save the supplements you take once, then tick them off each day. There's a 7-day history, and protein powder is added to your food diary automatically.
 - **Speak your meal:** tap the mic in *Describe it* and say what you ate. Your phone's dictation turns it into text.
 
 ### On-device AI (optional)
@@ -127,6 +130,9 @@ Every rule Kaizen uses is linked to published research. In the app, tap any numb
 | Muscle gain 0.25–0.5% body weight/week | Iraki et al., *Sports* (2019) |
 | Resting energy for active adults | ten Haaf & Weijs, *PLoS One* (2014); O'Neill et al., *Sports Med* (2023) |
 | Workout energy (METs) | 2024 Adult Compendium of Physical Activities |
+| Keep main lifts; rotate accessories every ~6-week block | Kassiano et al., *J Strength Cond Res* (2022); Fonseca et al., *J Strength Cond Res* (2014) |
+| Creatine 3–5 g/day; caffeine 3–6 mg/kg ~60 min pre-training | Kreider et al., *J Int Soc Sports Nutr* (2017); Guest et al., *J Int Soc Sports Nutr* (2021) |
+| Stretching improves range of motion; little effect on soreness | Konrad et al., *J Sport Health Sci* (2024); Herbert et al., *Cochrane* (2011) |
 
 ---
 
