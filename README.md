@@ -35,6 +35,7 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 - **Exercises to avoid.** Exclude any exercise, or use presets for sore wrists, shoulders, knees or lower back. Kaizen swaps in safe alternatives automatically.
 - **Fully editable program.** Change sets, rep ranges, rest and notes, reorder or swap exercises, add days, or create your own exercises.
 - **Animated exercise demos** for every exercise, with setup, movement and "avoid" cues (original illustrations, drawn in code, no downloads).
+- **Google Drive sync (optional).** Sign in with Google to keep your data in a hidden folder of your own Drive, sync between devices and restore on a new phone.
 - **Training blocks** of 6 weeks. Main compound lifts stay fixed so progress can be tracked; at the end of each block Kaizen offers to swap isolation exercises for new variations of the same muscles.
 - **Mobility routines** of 5, 10 or 15 minutes (full body, hips & lower back, shoulders & upper back, legs & ankles), with a guided timer and animated moves. Each length is its own hand-built routine that covers the whole area, not one list cut short. Pick your rest days and they appear on Today.
 - **Rest timer, deload suggestions and a weekly calendar.**
@@ -61,13 +62,42 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 
 ---
 
+
+## Google Drive sync (optional)
+
+Sync stores your data as one file in your Google Drive's hidden **app data folder**. Only Kaizen can open it, and it doesn't appear in your Drive's file list. There is no Kaizen server: your phone talks straight to Google. The app asks only for the `drive.appdata` scope (plus your email to show who's signed in), so it can't see any other file in your Drive. Google lists this scope as non-sensitive, so the app doesn't need Google's verification.
+
+To turn it on for your copy of the app, set up a free Google Cloud project once:
+
+1. Go to [console.cloud.google.com](https://console.cloud.google.com) and create a project named `Kaizen`.
+2. Open **APIs & Services → Library**, search for **Google Drive API** and click **Enable**.
+3. Open **Google Auth Platform → Branding** (or **OAuth consent screen**). Choose **External**, enter `Kaizen` as the app name and your email, then save.
+4. Under **Data access**, add the scope `.../auth/drive.appdata`.
+5. Under **Audience**, either add yourself as a **test user** (personal use), or click **Publish app** so anyone can sign in.
+6. Open **Clients → Create client → Web application** and add:
+   - **Authorized JavaScript origins:** `https://YOUR-USERNAME.github.io`
+   - **Authorized redirect URIs:** `https://YOUR-USERNAME.github.io/YOUR-REPO/`. Include the final slash; it must match exactly.
+7. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`) into `config.js`:
+   ```js
+   window.KAIZEN_GOOGLE_CLIENT_ID = '1234-abc.apps.googleusercontent.com';
+   ```
+   A client ID isn't a secret, so it's safe in a public repository.
+8. Commit, wait a minute, then open **Settings → Google Drive sync → Sign in with Google** in the app.
+
+**How syncing works**
+- Changes upload a few seconds after you make them, and the app checks for newer data each time you open it.
+- Without a server, Google's sign-in lasts about an hour. After that, tap **Sync now** to reconnect; it only takes one tap. If changes stay unsynced for a day, a reminder appears on Today.
+- If this phone and your Drive both changed, Kaizen asks which version to keep. It snapshots this phone's data first, so you can undo.
+- **New phone:** on the first setup screen, tap **Restore from Google Drive**.
+- **Disconnect** in Settings. You can also delete the Drive copy there.
+
 ## Privacy
 
 | | |
 |---|---|
-| **Where your data lives** | Only on your device, inside the installed app's storage |
+| **Where your data lives** | On your device. If you turn on Google Drive sync, also in a hidden app folder in **your own** Google Drive |
 | **Accounts** | None |
-| **Servers / database** | None. The app is static files. |
+| **Servers / database** | None. The app is static files. Sync talks straight from your phone to your Google Drive. |
 | **Analytics / tracking** | None |
 | **What's public** | Only the app's source code in this repository |
 | **Who can see your data** | Nobody. Each person who opens the app gets their own private, local copy. |

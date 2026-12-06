@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -465,13 +466,13 @@ async function snapList(){try{const db=await snapDB();return await new Promise(r
 async function snapTake(force){if(!S)return;try{const l=await snapList();if(!force&&l[0]&&Date.now()-l[0].ts<7*864e5)return;const db=await snapDB(),tx=db.transaction('s','readwrite'),st=tx.objectStore('s');
   st.put({ts:Date.now(),n:S.sessions.length,data:JSON.stringify(S)});l.slice(SNAP_KEEP-1).forEach(x=>st.delete(x.ts))}catch(e){}}
 setTimeout(()=>snapTake(),4000);
-const backupDue=()=>S&&S.prefs.backupEvery>0&&(S.sessions.length||Object.keys(S.food).length)&&Date.now()-(S.lastExport||S.created||0)>S.prefs.backupEvery*864e5&&Date.now()>(S.backupSnooze||0);
+const backupDue=()=>S&&!gRecent()&&S.prefs.backupEvery>0&&(S.sessions.length||Object.keys(S.food).length)&&Date.now()-(S.lastExport||S.created||0)>S.prefs.backupEvery*864e5&&Date.now()>(S.backupSnooze||0);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!(window.claude&&window.claude.use)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 let DB=null,UID=null,dirtyCore=false,dirtyM=new Set(),syncT=null,chain=Promise.resolve(),cloud='local';
 const monthOf=d=>'s-'+String(d).slice(0,7),fmonth=d=>'f-'+String(d).slice(0,7);
 const allKeys=()=>[...new Set([...S.sessions.map(s=>monthOf(s.date)),...Object.keys(S.food).map(fmonth)])];
 function save(keys){if(!S)return;S.upd=Date.now();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}
-  dirtyCore=true;(keys||[]).forEach(m=>dirtyM.add(m));clearTimeout(syncT);syncT=setTimeout(flush,1200)}
+  dirtyCore=true;(keys||[]).forEach(m=>dirtyM.add(m));clearTimeout(syncT);syncT=setTimeout(flush,1200);gSched()}
 function monthBody(m){if(m.startsWith('s-')){const l=S.sessions.filter(s=>monthOf(s.date)===m);return l.length?{sessions:l}:null}
   const days={};Object.keys(S.food).filter(d=>fmonth(d)===m&&S.food[d].length).forEach(d=>{days[d]=S.food[d]});return Object.keys(days).length?{days}:null}
 function flush(){if(!DB||!UID||!S)return;const col=DB.collection('data/users/'+UID),ms=[...dirtyM],doCore=dirtyCore;dirtyM.clear();dirtyCore=false;
@@ -490,6 +491,64 @@ function cloudText(){return{ok:'Your data is saved to your account and on this d
     S=JSON.parse(JSON.stringify({...core,sessions,food}));S.sessions.sort((a,b)=>a.date<b.date?-1:1);migrate();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}render()}
   else if(S&&(!core||(S.upd||0)>(core.upd||0))){dirtyCore=true;allKeys().forEach(k=>dirtyM.add(k));Object.keys(docs).filter(k=>/^[sf]-/.test(k)).forEach(k=>dirtyM.add(k));flush()}
   setCloud('ok')}catch(e){setCloud('err')}})();
+
+/* ---------- Google Drive sync: the user's own Drive, hidden app folder, no server ---------- */
+const GCID=String(window.KAIZEN_GOOGLE_CLIENT_ID||'').trim(),GK='kaizen-google',GFILE='kaizen-data.json',GAPI='https://www.googleapis.com';
+const gOn=()=>!!GCID&&(location.protocol==='https:'||location.hostname==='localhost')&&!(window.claude&&window.claude.use);
+let G={};try{G=JSON.parse(localStorage.getItem(GK)||'{}')||{}}catch(e){}
+let gState='idle',gT=null,gBusy=false,gR=null;
+const gSave=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
+const gLive=()=>!!G.tok&&Date.now()<(G.exp||0)-60e3;
+const gRedirect=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const gRecent=()=>G.on&&G.last&&Date.now()-G.last<7*864e5;
+function gSignIn(){if(!gOn())return;G.st=Math.random().toString(36).slice(2)+Date.now().toString(36);gSave();
+  const q=new URLSearchParams({client_id:GCID,redirect_uri:gRedirect(),response_type:'token',scope:'https://www.googleapis.com/auth/drive.appdata openid email',include_granted_scopes:'true',state:G.st});
+  if(G.email)q.set('login_hint',G.email);location.href='https://accounts.google.com/o/oauth2/v2/auth?'+q}
+(function gReturn(){const h=location.hash||'';if(!/access_token=|error=/.test(h))return;const q=new URLSearchParams(h.slice(1));try{history.replaceState(null,'',gRedirect())}catch(e){}
+  if(!G.st||q.get('state')!==G.st)return;delete G.st;
+  if(q.get('error')||!q.get('access_token')){gSave();setTimeout(()=>toast('Google sign-in was cancelled.'),400);return}
+  G.tok=q.get('access_token');G.exp=Date.now()+(+q.get('expires_in')||3600)*1000;G.on=true;gSave()})();
+async function gApi(url,opt={}){const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+G.tok,...(opt.headers||{})}});
+  if(r.status===401){G.tok=null;gSave();throw Object.assign(new Error('auth'),{auth:1})}if(!r.ok)throw Object.assign(new Error('http '+r.status),{status:r.status});return r}
+async function gFind(){const j=await (await gApi(GAPI+'/drive/v3/files?spaces=appDataFolder&fields=files(id,modifiedTime)&q='+encodeURIComponent(`name='${GFILE}'`))).json();return(j.files||[])[0]||null}
+async function gEmail(){try{const j=await (await gApi('https://openidconnect.googleapis.com/v1/userinfo')).json();if(j.email){G.email=j.email;gSave();gUI()}}catch(e){}}
+async function gPush(retry){const body=JSON.stringify(S);
+  if(G.fid){try{await gApi(`${GAPI}/upload/drive/v3/files/${G.fid}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body})}
+    catch(e){if(e.status===404&&!retry){G.fid=null;return gPush(1)}throw e}}
+  else{const b='kaizen'+Date.now(),mp=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:GFILE,parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
+    const j=await (await gApi(GAPI+'/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp})).json();G.fid=j.id}
+  G.base=S.upd;G.last=Date.now();gSave()}
+async function gPull(R){if(S)await snapTake(true);S=R;migrate();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}G.base=S.upd;G.last=Date.now();gSave();rebuildEx();W=null;$('#tabs').hidden=false;render()}
+async function gSync(manual){if(!gOn()||!G.on||gBusy)return;if(!gLive()){gState='expired';gUI();if(manual)gSignIn();return}
+  gBusy=true;gState='busy';gUI();clearTimeout(gT);gT=null;
+  try{if(!G.email)gEmail();const f=await gFind();let R=null;
+    if(f){G.fid=f.id;try{R=await (await gApi(`${GAPI}/drive/v3/files/${f.id}?alt=media`)).json()}catch(e){if(e.auth)throw e;R=null}}else G.fid=null;
+    if(R&&!(R.profile&&R.program))R=null;
+    const ru=R?R.upd||0:0,lu=S?S.upd||0:0;
+    if(!R){if(S)await gPush()}
+    else if(!S)await gPull(R);
+    else if(ru===lu){G.base=lu;G.last=Date.now();gSave()}
+    else{const lc=!G.base||lu>G.base,rc=!G.base||ru>G.base;
+      if(lc&&rc){gR=R;gState='ok';gBusy=false;gUI();gConflict(R);return}
+      if(rc)await gPull(R);else await gPush()}
+    gState='ok';if(manual)toast('Synced with Google Drive.')}
+  catch(e){gState=e.auth?'expired':'err';if(manual&&e.auth)gSignIn()}
+  gBusy=false;gUI()}
+const gCount=x=>`${x.sessions.length} workout${x.sessions.length===1?'':'s'}, ${Object.keys(x.food||{}).length} food days, last change ${new Date(x.upd||0).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`;
+function gConflict(R){modal(`<h3>Two versions of your data</h3><p class=mute>This phone and your Google Drive both have changes. Choose which one to keep. Kaizen saves a snapshot of this phone's data first, so you can undo from Settings → Restore a snapshot.</p>
+  <div class=dsum><div><b>This phone</b><span>${gCount(S)}</span></div><div><b>Google Drive</b><span>${gCount(R)}</span></div></div>
+  <div class=stack2><button class=btn data-act=gkeepr>Use Google Drive version</button><button class=ghost data-act=gkeepl>Keep this phone's version</button></div>`)}
+function gSched(){if(!gOn()||!G.on||!gLive())return;clearTimeout(gT);gT=setTimeout(()=>gSync(),4000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(G.on&&gLive())gSync()}else if(gT){gSync()}});
+function gText(){if(!G.on)return"Sign in to save your data in a hidden folder in your own Google Drive and sync it between your devices. Only Kaizen can open that folder. Kaizen has no server, so nobody else sees your data, not even the app's developer.";
+  const who=G.email?`Signed in as ${G.email}.`:'Signed in with Google.',when=G.last?` Last synced ${new Date(G.last).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}.`:'';
+  return who+({busy:' Syncing…',err:" Couldn't reach Google Drive just now. Your data is safe on this phone.",expired:when+' Google asks you to reconnect every hour or so. Tap Sync now when you want to sync.'}[gState]||when)}
+function gUI(){const el=$('#gline');if(el)el.textContent=gText()}
+function gSection(){if(!gOn())return location.protocol==='https:'&&!(window.claude&&window.claude.use)?`<h4>Google Drive sync</h4><p class=mute style="margin:0">Not set up yet. Add your Google client ID to config.js to turn it on.</p>`:'';
+  return`<h4>Google Drive sync</h4><p class=mute id=gline style="margin:0">${esc(gText())}</p>${G.on?`<button class=btn data-act=gsync>Sync now</button><button class="ghost danger" data-act=goff>Disconnect Google</button>`:`<button class=btn data-act=gin>Sign in with Google</button>`}`}
+function gBanner(){if(!gOn()||!G.on||gLive()||!S||!(S.upd>(G.base||0))||Date.now()-(G.last||0)<864e5)return'';
+  return`<section class=banner><b>Sync with Google Drive</b><p class=mute>You have changes from the last day that aren't in your Drive yet.</p><div class=daytools><button class=btn data-act=gsync>Sync now</button></div></section>`}
+setTimeout(()=>{if(G.on&&gLive())gSync()},600);
 
 /* ---------- smart overload engine ---------- */
 const tRIR=e=>e&&e.k==='c'?+S.prefs.rirC:+S.prefs.rirI;
@@ -662,7 +721,7 @@ function vWiz(){const k=STEPS[W.i],p=W.p,n=STEPS.length;let q='',sub='',body='';
   if(k==='act'){q='How active are you outside workouts?';sub='This sets your starting calories. Kaizen corrects them from your logs later.';body=Object.entries(ACT).map(([v,[t,d]])=>big('act',v,t,d,p.act)).join('')}
   if(k==='plan'){q='Your plan';sub='Built from your answers. Every rule comes from published research; tap a number to see the study.';body=planSummary(p)+(S?`<label class=chkline><input type=checkbox id=wreb ${W.rebuild?'checked':''}><span>Rebuild my program from these answers (replaces edits you made to it)</span></label>`:'')}
   return`<section class="card wiz"><div class=wbar><i style="width:${(W.i+1)/n*100}%"></i></div><p class=kick>Step ${W.i+1} of ${n}</p><h2>${q}</h2>${sub?`<p class=mute>${sub}</p>`:''}<div class=wbody>${body}</div>
-  <div class=wnav>${W.i>0?'<button class=ghost data-act=wback>Back</button>':S?'<button class=ghost data-act=wcancel>Cancel</button>':'<span></span>'}<button class=btn data-act=wnext>${k==='plan'?(S?'Save':'Start training'):'Continue'}</button></div></section>`}
+  ${!S&&W.i===0&&gOn()?`<button class="ghost sm" data-act=gin style="margin-top:14px;width:100%">Already use Kaizen? Restore from Google Drive</button>`:''}<div class=wnav>${W.i>0?'<button class=ghost data-act=wback>Back</button>':S?'<button class=ghost data-act=wcancel>Cancel</button>':'<span></span>'}<button class=btn data-act=wnext>${k==='plan'?(S?'Save':'Start training'):'Continue'}</button></div></section>`}
 function planSummary(p){const P=gen(p),v=planVol(P),w=p.w,tdee=estTDEE(p,w),t=goalTargets(p,w,tdee),c=p.goal==='str'?'4–6':'6–10',i=p.goal==='str'?'8–12':'10–15';
   const avg=Math.round(mean(['chest','back','quad','ham','sh'].map(m=>v[m]||0)));
   return`<p class=invline><b>Built only from:</b> ${esc(invText(p.inv))}</p><ul class=why>
@@ -685,7 +744,7 @@ function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.day
   <button class=big data-act=start><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8 5.5v13l10.5-6.5z"/></svg>Start workout</button>`:'<p class=mute>This day has no exercises yet. Add some in the Program tab.</p>'}
   <div class=tswitch><span>Switch day</span><div class=chips>${P.days.map((x,i)=>`<button class="chip ${i===di?'on':''}" data-act=pick data-i=${i}>${esc(x.name)}</button>`).join('')}</div></div>
   ${last?`<p class=tlast>Last workout · ${fmtD(last.date)} · ${esc(last.name)}</p>`:''}</section>
-  ${mobPlanned(today())&&!S.sessions.some(s=>s.date===today())?mobCard(0):''}${blockBanner()}${banners}${calStrip()}
+  ${mobPlanned(today())&&!S.sessions.some(s=>s.date===today())?mobCard(0):''}${blockBanner()}${gBanner()}${banners}${calStrip()}
   ${ex.length?`<section class=card><div class=dayh><h3>Today's plan</h3><span class=mute>${ex.length} exercises</span></div>
   <ol class=exlist>${ex.map(x=>{const e=X[x.id],s=suggest(x);return`<li><b>${esc(e.n)}</b><span>${x.sets} × ${s.r||x.lo} reps${s.w?` · ${fmtN(s.w)} kg`:''} · ${s.rir} RIR</span><small>${esc(s.note)}</small><button class="ghost sm howb" data-act=how data-id="${esc(x.id)}" aria-label="How to do ${esc(e.n)}"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8 5.5v13l10.5-6.5z"/></svg></button></li>`}).join('')}</ol></section>`:''}
   <section class=card><div class=dayh><h3>Today's food</h3><button class="ghost sm" data-tab2=food>Open diary</button></div>
@@ -864,6 +923,7 @@ function settings(){modal(`<h3>Settings</h3><p class=mute id=cloudline>${cloudTe
 <h4>On-device AI</h4><p class=mute id=aistat style="margin:0">${esc(aiStatus())}</p>
 ${hasGPU()?`<label class=lbl>Model<select id=llmsel>${LLMS.map(([id,l])=>`<option value="${id}" ${(S.prefs.llm||LLMS[0][0])===id?'selected':''}>${l}</option>`).join('')}</select></label>
 <button class=ghost data-act=aion>${S.prefs.aiOn?(llm?'Loaded':'Load now'):'Download and turn on'}</button>${S.prefs.aiOn?'<button class="ghost danger" data-act=aioff>Turn off</button>':''}`:''}
+${gSection()}
 <h4>Backup</h4><p class=mute style="margin:0">${S.lastExport?`Last backup: ${fmtD(ymd(new Date(S.lastExport)))}.`:'No backup saved yet.'} Kaizen also keeps automatic snapshots on this phone every week (the last ${SNAP_KEEP}). Snapshots protect against mistakes, but not against deleting the app, so save a backup file too.</p>
 <label class=lbl>Remind me to back up<select id=bkev>${[[7,'Every week'],[14,'Every 2 weeks'],[30,'Every month'],[0,'Never']].map(([v,l])=>`<option value=${v} ${+S.prefs.backupEvery===v?'selected':''}>${l}</option>`).join('')}</select></label>
 <button class=ghost data-act=snaps>Restore a snapshot</button>
@@ -1315,6 +1375,13 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   const b=ev.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='sedit'){suppSheet(b.dataset.id);return}const a=b.dataset.act,i=+b.dataset.i,row=b.closest('.set');
   switch(a){
   case'settings':settings();break;
+  case'gin':gSignIn();break;
+  case'gsync':gSync(true);break;
+  case'gkeepl':closeM();gBusy=true;try{await gPush();gState='ok';toast('This phone\'s version is now in your Drive.')}catch(e){gState=e.auth?'expired':'err'}gBusy=false;gUI();break;
+  case'gkeepr':closeM();if(gR){await gPull(gR);gR=null;gState='ok';toast('Loaded your Google Drive data.')}break;
+  case'goff':modal(`<h3>Disconnect Google</h3><p class=mute>Your data stays on this phone. You can also delete the copy in your Google Drive.</p><div class=stack2><button class=btn data-act=goff1>Disconnect</button>${gLive()?'<button class="ghost danger" data-act=goff2>Delete from Drive and disconnect</button>':''}<button class=ghost data-act=close>Cancel</button></div>`);break;
+  case'goff2':try{const f=await gFind();if(f)await gApi(`${GAPI}/drive/v3/files/${f.id}`,{method:'DELETE'})}catch(e){toast("Couldn't delete from Drive. Try again later.");break}
+  case'goff1':{const t=G.tok;if(t)fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST'}).catch(()=>{});G={};gSave();gState='idle';closeM();render();toast(a==='goff2'?'Deleted from Drive and disconnected.':'Disconnected from Google.');break}
   case'blkrot':{const ch=rotatePlan();S.block={start:today(),n:(S.block?S.block.n:1)+1};save();render();
     modal(`<h3>Block ${S.block.n} ready</h3><p class=mute>${ch.length?'These accessories changed. Your main lifts and their progress stay the same.':'No alternatives were available with your equipment, so your exercises stay the same.'}</p>${ch.length?`<div class=dsum>${ch.map(([a,b2])=>`<div><span>${esc(a)}</span><b>→ ${esc(b2)}</b></div>`).join('')}</div>`:''}<div class=stack2><button class=btn data-act=close>Got it</button></div>`);break}
   case'blkkeep':S.block={start:today(),n:(S.block?S.block.n:1)+1};save();render();toast('New block started with the same exercises.');break;
@@ -1410,7 +1477,7 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
     if(p==='cancel'){S.active=null;stopRest();save();render()}
     else if(p&&p.startsWith('ddel:')){S.program.days.splice(+p.slice(5),1);S.next=S.next%S.program.days.length;if(S.active&&S.active.day>=S.program.days.length)S.active.day=0;save();render()}
     else if(p&&p.startsWith('del:')){const s=S.sessions.find(x=>x.id===p.slice(4));if(s){S.sessions=S.sessions.filter(x=>x!==s);save([monthOf(s.date)]);render()}}
-    else if(p==='reset'){const ks=S?allKeys():[];S=null;try{localStorage.removeItem(LK)}catch(e){}rebuildEx();
+    else if(p==='reset'){const ks=S?allKeys():[];S=null;try{localStorage.removeItem(LK);localStorage.removeItem(GK)}catch(e){}G={};rebuildEx();
       if(DB&&UID){const col=DB.collection('data/users/'+UID);chain=chain.then(async()=>{try{await col.doc('core').delete();for(const m of ks)await col.doc(m).delete()}catch(e){}})}W=null;tab='today';render()}
     else if(p==='import'&&importing){const old=S?allKeys():[];S=importing;importing=null;S.active=S.active||null;migrate();save([...old,...allKeys()]);render();toast('Your data has been restored.')}break}
   case'dl':{const json=JSON.stringify(S),fn='kaizen-backup-'+today()+'.json';let dl=null;try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
