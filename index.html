@@ -223,6 +223,14 @@ details.hist{border-top:1px solid var(--line);padding:12px 0}details.hist summar
 .tswitch{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.tswitch>span{font-size:12px;font-weight:600;color:var(--mute)}
 .tswitch .chip{min-height:34px;font-size:13px;padding:0 12px}
 .tlast{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.figw{margin:12px 0 4px;border-radius:20px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+svg.fig{display:block;width:100%;height:auto;max-height:300px;--fig:light-dark(#1b1f26,#eef1f6);--fig2:light-dark(#a7aeb8,#5b6370);--eqc:light-dark(#cfd3d9,#3a4049)}
+.fig .fl{fill:none;stroke:var(--fig);stroke-linecap:round;stroke-linejoin:round}.fig .ff{fill:none;stroke:var(--fig2);stroke-linecap:round;stroke-linejoin:round}
+.fig .fhead,.fig .fbody{fill:var(--fig)}.fig .fgr{stroke:var(--line);stroke-width:2}.fig .feq{fill:var(--eqc)}.fig .feqs{stroke:var(--eqc);stroke-linecap:round}
+.fig .fw{fill:var(--acc)}.fig .fws{stroke:var(--acc)}.fig .fwh{fill:var(--card2)}.fig .fband{stroke:var(--acc2);stroke-width:2.5}.fig .fcable{stroke:var(--mute);stroke-width:1.5}
+.cues{display:grid;gap:8px;margin-top:10px}.cues div{padding:12px 14px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}.cues b{font-size:13px;color:var(--acct)}.cues p{margin:2px 0 0;font-size:15px}
+.exb{display:flex;gap:6px;flex:none}
+.howb{width:38px;padding:0}.howb svg{width:16px;height:16px;fill:var(--acct)}
 @media(max-width:420px){.nhero{flex-direction:column;align-items:stretch}.ringw{align-self:center}}
 </style>
 <svg width=0 height=0 style="position:absolute" aria-hidden=true><defs><linearGradient id=kg x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="#2563ff"/><stop offset=1 stop-color="#22b8ff"/></linearGradient></defs></svg>
@@ -644,7 +652,7 @@ function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.day
   ${last?`<p class=tlast>Last workout · ${fmtD(last.date)} · ${esc(last.name)}</p>`:''}</section>
   ${banners}${calStrip()}
   ${ex.length?`<section class=card><div class=dayh><h3>Today's plan</h3><span class=mute>${ex.length} exercises</span></div>
-  <ol class=exlist>${ex.map(x=>{const e=X[x.id],s=suggest(x);return`<li><b>${esc(e.n)}</b><span>${x.sets} × ${s.r||x.lo} reps${s.w?` · ${fmtN(s.w)} kg`:''} · ${s.rir} RIR</span><small>${esc(s.note)}</small></li>`}).join('')}</ol></section>`:''}
+  <ol class=exlist>${ex.map(x=>{const e=X[x.id],s=suggest(x);return`<li><b>${esc(e.n)}</b><span>${x.sets} × ${s.r||x.lo} reps${s.w?` · ${fmtN(s.w)} kg`:''} · ${s.rir} RIR</span><small>${esc(s.note)}</small><button class="ghost sm howb" data-act=how data-id="${esc(x.id)}" aria-label="How to do ${esc(e.n)}"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8 5.5v13l10.5-6.5z"/></svg></button></li>`}).join('')}</ol></section>`:''}
   <section class=card><div class=dayh><h3>Today's food</h3><button class="ghost sm" data-tab2=food>Open diary</button></div>
   ${mrow('Calories',ft.kcal,t.kcal,'kcal')}${mrow('Protein',ft.p,t.pro,'g')}</section>`}
 const elapsed=()=>S.active?mmss(Math.floor((Date.now()-S.active.start)/1000)):'';
@@ -652,7 +660,7 @@ function vActive(){const A=S.active;
   return`<section class="card hero"><p class=kick>In progress · <span id=elapsed>${elapsed()}</span>${A.deload?' · deload':''}</p><h2>${esc(A.name)}</h2>
   <p class=mute>Log weight, reps and RIR (reps you had left). Tap ✓ when a set is done. Kaizen adjusts your next sets from how it went.</p></section>
   ${A.items.map((it,ii)=>{const e=X[it.id];if(!e)return'';const s=it.sug||{},lt=lastTxt(it.id),pw=(it.adj&&it.adj.w)||s.w;
-  return`<section class="card ex"><div class=exh><div><h3>${esc(e.n)}</h3><p class=mute>${M[e.m]} · ${it.sets.length} × ${s.r||it.lo} (range ${it.lo}–${it.hi}) · ${s.rir??tRIR(e)} RIR · rest ${mmss(it.rest)}</p></div><button class="ghost sm" data-act=swap data-i=${ii}>Swap</button></div>
+  return`<section class="card ex"><div class=exh><div><h3>${esc(e.n)}</h3><p class=mute>${M[e.m]} · ${it.sets.length} × ${s.r||it.lo} (range ${it.lo}–${it.hi}) · ${s.rir??tRIR(e)} RIR · rest ${mmss(it.rest)}</p></div><div class=exb><button class="ghost sm" data-act=how data-id="${esc(it.id)}">How to</button><button class="ghost sm" data-act=swap data-i=${ii}>Swap</button></div></div>
   ${lt?`<p class=last>Last time ${esc(lt)}</p>`:''}${it.note?`<p class=last>Your note: ${esc(it.note)}</p>`:''}<p class=tip>${esc(it.adj?it.adj.msg:s.note||'')}</p>
   <div class="set hd"><span>Set</span><span>${e.band?'Band':'kg'}</span><span>Reps</span><span>RIR</span><span></span></div>
   ${it.sets.map((st,si)=>`<div class="set ${st.ok?'ok':''}" data-i=${ii} data-s=${si}><span class=n>${si+1}</span>
@@ -749,7 +757,7 @@ function editEx(d,j){const x=S.program.days[d].ex[j],e=X[x.id],rs=[...new Set([3
   <form id=exf data-d=${d} data-j=${j}><div class=row3><label>Sets<input name=sets type=number inputmode=numeric min=1 max=10 value="${x.sets}" required></label><label>Min reps<input name=lo type=number inputmode=numeric min=1 max=100 value="${x.lo}" required></label><label>Max reps<input name=hi type=number inputmode=numeric min=1 max=100 value="${x.hi}" required></label></div>
   <label class=lbl>Rest between sets<select name=rest>${rs.map(v=>`<option value=${v} ${v===x.rest?'selected':''}>${mmss(v)}</option>`).join('')}</select></label>
   <label class=lbl>Note (shown during the workout)<input name=note maxlength=120 value="${esc(x.note||'')}" placeholder="e.g. pause 1 s at the bottom, red band"></label>
-  <div class=stack2><button class=btn type=submit>Save</button>
+  <div class=stack2><button class=btn type=submit>Save</button><button type=button class=ghost data-act=how data-id="${esc(x.id)}">How to do it</button>
   <div class=two><button type=button class=ghost data-act=pmove data-dir=-1 data-d=${d} data-j=${j} ${j===0?'disabled':''}>Move up</button><button type=button class=ghost data-act=pmove data-dir=1 data-d=${d} data-j=${j} ${j===S.program.days[d].ex.length-1?'disabled':''}>Move down</button></div>
   <button type=button class=ghost data-act=pswap data-d=${d} data-j=${j}>Swap for another exercise</button>
   <button type=button class="ghost danger" data-act=prem data-d=${d} data-j=${j}>Remove from this day</button>
@@ -893,6 +901,208 @@ function toggleMic(){if(rec){try{rec.stop()}catch(e){}return}
     rec.onend=()=>{rec=null;micUI();if(got){const n=$('#micnote');if(n)n.textContent='Got it. Check the text, then tap Estimate.'}};
     rec.start();micUI()}catch(e){rec=null;micUI();keyboardMic()}}
 
+/* ---------- exercise demos: original animated figures, drawn in code ---------- */
+const FIG={DEG:Math.PI/180};
+const fV=(L,a)=>[L*Math.sin(a*FIG.DEG),L*Math.cos(a*FIG.DEG)],fT=(L,t)=>[L*Math.sin(t*FIG.DEG),-L*Math.cos(t*FIG.DEG)],fAdd=(p,v)=>[p[0]+v[0],p[1]+v[1]];
+function fIK(A,B,L1,L2,bend){const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.max(.01,Math.min(Math.hypot(dx,dy),L1+L2-.01)),ang=Math.atan2(dy,dx),c=(L1*L1+d*d-L2*L2)/(2*L1*d),o=Math.acos(Math.max(-1,Math.min(1,c)));
+  const m=[A[0]+L1*Math.cos(ang+bend*o),A[1]+L1*Math.sin(ang+bend*o)];return[m,[A[0]+d*Math.cos(ang),A[1]+d*Math.sin(ang)]]}
+const LEN={t:50,ua:27,fa:25,th:38,sh:37};
+function fSide(p){const hip=p.hip,sh=fAdd(hip,fT(LEN.t,p.t)),head=fAdd(sh,fT(15,p.t+(p.ht||0)));
+  const leg=(far)=>{const h=far?(p.h2??p.h):p.h,s=far?(p.s2??p.s):p.s,ank=far?(p.ank2||p.ank):p.ank,kb=far?(p.kb2??p.kb??-1):(p.kb??-1);let k,a;
+    if(h!=null){k=fAdd(hip,fV(LEN.th,h));a=fAdd(k,fV(LEN.sh,s))}else{[k,a]=fIK(hip,ank,LEN.th,LEN.sh,kb)}
+    const to=far?(p.toe2||(p.ank2||p.h2!=null?null:p.toe)):p.toe;return[hip,k,a,to||fAdd(a,p.toeo||[11,4])]};
+  const arm=(far)=>{const hand=far?(p.hand2||p.hand):p.hand,eb=far?(p.eb2??p.eb??1):(p.eb??1);let e,w;
+    if(hand){[e,w]=fIK(sh,hand,LEN.ua,LEN.fa,eb)}else{const a=far?(p.a2??p.a):p.a,f=far?(p.f2??p.f):p.f;e=fAdd(sh,fV(LEN.ua,a));w=fAdd(e,fV(LEN.fa,f))}return[sh,e,w]};
+  return{side:1,hip,sh,head,L:leg(0),L2:leg(1),A:arm(0),A2:arm(1)}}
+function fFront(p){const cx=p.cx||100,hy=p.hy||88,tl=p.tilt||0,mid=[cx,hy],sc=fAdd(mid,fT(LEN.t-4,tl)),head=fAdd(sc,fT(15,tl)),px=Math.cos(tl*FIG.DEG),py=Math.sin(tl*FIG.DEG);
+  const S=i=>[sc[0]+i*17*px,sc[1]+i*17*py],H=i=>[cx+i*9,hy];
+  const arm=i=>{const s=S(i),hand=i<0?p.handL:p.handR;let e,w;if(hand){[e,w]=fIK(s,hand,LEN.ua,LEN.fa,i<0?1:-1)}else{const a=i<0?(p.aL??p.a):(p.aR??p.a),f=i<0?(p.fL??p.f??a):(p.fR??p.f??a);e=fAdd(s,[i*LEN.ua*Math.sin(a*FIG.DEG),LEN.ua*Math.cos(a*FIG.DEG)]);w=fAdd(e,[i*LEN.fa*Math.sin(f*FIG.DEG),LEN.fa*Math.cos(f*FIG.DEG)])}return[s,e,w]};
+  const leg=i=>{const h=H(i),l=i<0?(p.lL??p.l??3):(p.lR??p.l??3);const a=fAdd(h,[i*72*Math.sin(l*FIG.DEG),72*Math.cos(l*FIG.DEG)]),k=[(h[0]+a[0])/2,(h[1]+a[1])/2];return[h,k,a,fAdd(a,[i*7,4])]};
+  return{side:0,hip:mid,sh:sc,head,L:leg(-1),L2:leg(1),A:arm(-1),A2:arm(1),SL:S(-1),SR:S(1)}}
+function fLerp(a,b,k){if(typeof a==='number'&&typeof b==='number')return a+(b-a)*k;if(Array.isArray(a)&&Array.isArray(b))return a.map((x,i)=>fLerp(x,b[i],k));if(a&&typeof a==='object'){const o={};for(const key in a)o[key]=key in b?fLerp(a[key],b[key],k):a[key];for(const key in b)if(!(key in a))o[key]=b[key];return o}return a}
+// Equipment: ['rect',x,y,w,h] ['line',x1,y1,x2,y2,width] ['bar',x1,y,x2] ['pulley',x,y]
+const BENCH=['rect',40,119,98,7],BENCHLEG=[['line',52,126,52,166,4],['line',126,126,126,166,4]],FLOOR=[];
+const PAT={
+squat:{A:{hip:[98,86],t:4,ank:[100,160],a:22,f:162},B:{hip:[76,122],t:34,ank:[100,160],a:40,f:178}},
+bbsquat:{A:{hip:[98,86],t:4,ank:[100,160],a:-40,f:160},B:{hip:[76,122],t:40,ank:[100,160],a:-10,f:200}},
+lunge:{A:{hip:[98,86],t:4,ank:[104,160],ank2:[94,160],a:0,f:0},B:{hip:[92,124],t:6,ank:[124,160],ank2:[56,160],toe2:[46,164],kb2:1,a:4,f:4}},
+bss:{A:{hip:[100,90],t:6,ank:[124,160],ank2:[54,122],toe2:[42,121],kb2:1,a:0,f:0},B:{hip:[94,122],t:14,ank:[124,160],ank2:[54,122],toe2:[42,121],kb2:1,a:6,f:6},eq:[['rect',30,123,34,7],['line',38,130,38,166,4],['line',58,130,58,166,4]]},
+hinge:{A:{hip:[100,86],t:0,ank:[100,160],a:0,f:0},B:{hip:[80,92],t:78,ank:[100,160],a:0,f:0}},
+gm:{A:{hip:[100,86],t:0,ank:[100,160],a:-40,f:160},B:{hip:[80,92],t:78,ank:[100,160],a:-40,f:160}},
+swing:{A:{hip:[84,96],t:60,ank:[100,160],a:-22,f:-22},B:{hip:[100,86],t:-3,ank:[100,160],a:92,f:92}},
+slrdl:{A:{hip:[100,86],t:0,ank:[100,160],h2:-6,s2:-6,a:0,f:0},B:{hip:[88,92],t:80,ank:[100,160],h2:-80,s2:-82,a:0,f:0}},
+press:{A:{hip:[118,112],t:-90,ank:[152,160],kb:1,hand:[74,98],eb:1},B:{hip:[118,112],t:-90,ank:[152,160],kb:1,hand:[70,60],eb:1},eq:[BENCH,...BENCHLEG]},
+incpress:{A:{hip:[112,118],t:-55,ank:[150,160],kb:1,hand:[80,82],eb:1},B:{hip:[112,118],t:-55,ank:[150,160],kb:1,hand:[72,42],eb:1},eq:[['line',112,126,60,90,8],['line',112,126,112,166,4],['line',72,100,72,166,4]]},
+floorpress:{A:{hip:[128,156],t:-90,ank:[156,160],kb:1,hand:[86,142],eb:1},B:{hip:[128,156],t:-90,ank:[156,160],kb:1,hand:[80,104],eb:1}},
+mpress:{A:{hip:[80,128],t:-8,ank:[114,160],kb:1,hand:[110,96],eb:-1},B:{hip:[80,128],t:-8,ank:[114,160],kb:1,hand:[132,92],eb:-1},eq:[['rect',58,130,44,7],['line',62,130,58,80,7],['line',80,137,80,166,4]]},
+standpress:{A:{hip:[96,86],t:6,ank:[106,160],ank2:[86,160],hand:[114,74],eb:-1},B:{hip:[96,86],t:6,ank:[106,160],ank2:[86,160],hand:[146,72],eb:-1},anchor:[18,74]},
+pushup:{A:{hip:[74,124],t:74,ank:[8,162],kb:1,hand:[128,166],eb:1},B:{hip:[74,140],t:83,ank:[8,162],kb:1,hand:[128,166],eb:1}},
+declpush:{A:{hip:[70,116],t:70,ank:[14,124],toe:[6,121],kb:1,hand:[130,166],eb:1},B:{hip:[72,128],t:80,ank:[14,124],toe:[6,121],kb:1,hand:[130,166],eb:1},eq:[['rect',0,126,30,7],['line',8,133,8,166,4],['line',24,133,24,166,4]]},
+pike:{A:{hip:[94,94],t:118,ank:[52,162],kb:1,hand:[142,166],eb:1},B:{hip:[96,100],t:136,ank:[52,162],kb:1,hand:[142,166],eb:1}},
+ohp:{A:{hip:[100,86],t:0,ank:[100,160],a:18,f:178},B:{hip:[100,86],t:0,ank:[100,160],a:178,f:179}},
+seatohp:{A:{hip:[94,128],t:-3,ank:[126,160],kb:1,a:18,f:178},B:{hip:[94,128],t:-3,ank:[126,160],kb:1,a:178,f:179},eq:[['rect',70,130,42,7],['line',74,130,70,74,7],['line',90,137,90,166,4]]},
+pike2:{},
+row:{A:{hip:[82,92],t:70,ank:[100,160],a:0,f:0},B:{hip:[82,92],t:70,ank:[100,160],a:-72,f:-2}},
+row1:{A:{hip:[82,92],t:72,ank:[96,160],ank2:[70,160],a:0,f:0,hand2:[136,124]},B:{hip:[82,92],t:72,ank:[96,160],ank2:[70,160],a:-72,f:-2,hand2:[136,124]},eq:[['rect',120,126,48,7],['line',126,133,126,166,4],['line',162,133,162,166,4]]},
+csrow:{A:{hip:[70,116],t:58,ank:[52,160],a:0,f:0},B:{hip:[70,116],t:58,ank:[52,160],a:-72,f:-2},eq:[['line',72,126,122,90,8],['line',112,98,112,166,4],['line',80,120,80,166,4]]},
+seatrow:{A:{hip:[56,142],t:-4,ank:[130,150],toe:[136,140],kb:1,hand:[110,100],eb:-1},B:{hip:[56,142],t:-10,ank:[130,150],toe:[136,140],kb:1,hand:[80,104],eb:-1},anchor:[188,110],eq:[['rect',34,144,42,7],['line',136,128,138,160,6]]},
+pulldown:{A:{hip:[100,130],t:-6,ank:[130,160],kb:1,hand:[104,30],eb:1},B:{hip:[100,130],t:-8,ank:[130,160],kb:1,hand:[98,86],eb:1},anchor:[104,6],eq:[['rect',78,132,44,7],['line',100,139,100,166,4],['rect',118,110,16,9]]},
+pullup:{A:{hip:[98,130],t:0,h:12,s:-22,hand:[100,30],eb:1},B:{hip:[98,98],t:-4,h:12,s:-22,hand:[100,30],eb:1},eq:[['bar',66,28,134]]},
+invrow:{A:{hip:[56,150],t:72,ank:[22,162],kb:1,hand:[128,98],eb:-1},B:{hip:[64,130],t:66,ank:[22,162],kb:1,hand:[128,98],eb:-1},eq:[['rect',118,90,70,7],['line',182,97,182,166,4]]},
+pullover:{A:{hip:[118,112],t:-90,ank:[152,160],kb:1,a:178,f:178},B:{hip:[118,112],t:-90,ank:[152,160],kb:1,a:252,f:252},eq:[BENCH,...BENCHLEG]},
+floorpull:{A:{hip:[128,156],t:-90,ank:[156,160],kb:1,a:178,f:178},B:{hip:[128,156],t:-90,ank:[156,160],kb:1,a:262,f:262}},
+straightarm:{A:{hip:[94,88],t:22,ank:[100,160],ank2:[84,160],a:150,f:150},B:{hip:[94,88],t:22,ank:[100,160],ank2:[84,160],a:12,f:12},anchor:[160,24]},
+lateral:{front:1,A:{a:12,f:12},B:{a:86,f:90},anchor:[100,166]},
+halo:{front:1,A:{handL:[78,30],handR:[86,30]},B:{handL:[114,30],handR:[122,30]}},
+revfly:{front:1,A:{handL:[95,70],handR:[105,70]},B:{handL:[46,62],handR:[154,62]}},
+fly:{front:1,A:{handL:[46,64],handR:[154,64]},B:{handL:[95,74],handR:[105,74]}},
+facepull:{A:{hip:[96,86],t:-6,ank:[104,160],ank2:[88,160],hand:[150,62],eb:-1},B:{hip:[96,86],t:-8,ank:[104,160],ank2:[88,160],hand:[104,52],eb:-1},anchor:[180,62]},
+yraise:{A:{hip:[74,158],t:90,h:-90,s:-90,a:94,f:94},B:{hip:[74,158],t:90,h:-90,s:-90,a:118,f:118}},
+legpress:{A:{hip:[70,134],t:-62,ank:[110,98],toeo:[6,-10],kb:1,hand:[74,146]},B:{hip:[70,134],t:-62,ank:[142,82],toeo:[6,-10],kb:1,hand:[74,146]},eq:[['line',74,140,30,112,8],['rect',50,140,40,7],['line',70,147,70,166,4]],plate:1},
+legext:{A:{hip:[86,120],t:-8,ank:[118,160],kb:1,hand:[80,130]},B:{hip:[86,120],t:-8,ank:[158,124],kb:1,hand:[80,130]},eq:[['rect',62,122,48,7],['line',66,122,62,76,7],['line',86,129,86,166,4]],pad:1},
+scurl:{A:{hip:[86,120],t:-8,ank:[158,124],kb:1,hand:[80,130]},B:{hip:[86,120],t:-8,ank:[116,160],kb:1,hand:[80,130]},eq:[['rect',62,122,48,7],['line',66,122,62,76,7],['line',86,129,86,166,4]],pad:1},
+lcurl:{A:{hip:[94,113],t:90,ank:[20,114],toe:[14,120],kb:-1,hand:[168,124],eb:1},B:{hip:[94,113],t:90,ank:[66,76],toe:[60,70],kb:-1,hand:[168,124],eb:1},eq:[['rect',30,119,140,7],['line',44,126,44,166,4],['line',156,126,156,166,4]],pad:1},
+floorcurl:{A:{hip:[94,158],t:90,ank:[20,160],toe:[14,166],kb:-1,hand:[168,164],eb:1},B:{hip:[94,158],t:90,ank:[64,122],toe:[58,116],kb:-1,hand:[168,164],eb:1},anchor:[0,164]},
+nordic:{A:{hip:[100,124],t:0,h:0,s:-90,a:30,f:150},B:{hip:[129,138],t:50,h:-50,s:-90,a:80,f:200},eq:[['rect',50,166,30,3]]},
+slide:{A:{hip:[92,140],t:-106,ank:[150,160],kb:1,a:-95,f:-95},B:{hip:[92,136],t:-108,ank:[118,160],kb:1,a:-95,f:-95}},
+thrust:{A:{hip:[92,154],t:-57,ank:[134,160],kb:1,hand:[96,148],eb:1},B:{hip:[98,124],t:-88,ank:[134,160],kb:1,hand:[100,118],eb:1},eq:[['rect',10,129,46,8],['line',18,137,18,166,4],['line',48,137,48,166,4]],at:'hip'},
+bridge:{A:{hip:[92,156],t:-94,ank:[128,160],kb:1,h2:96,s2:96,a:-92,f:-92},B:{hip:[94,136],t:-112,ank:[128,160],kb:1,h2:110,s2:112,a:-96,f:-96}},
+frog:{A:{hip:[92,156],t:-94,ank:[120,160],kb:1,a:-92,f:-92},B:{hip:[94,138],t:-112,ank:[120,160],kb:1,a:-96,f:-96}},
+abd:{front:1,A:{lL:3,lR:3,a:8,f:8},B:{lL:22,lR:22,a:8,f:8}},
+kick:{A:{hip:[96,88],t:16,h:2,s:2,ank2:[100,160],hand:[150,84],eb:-1},B:{hip:[96,88],t:18,h:-46,s:-30,ank2:[100,160],hand:[150,84],eb:-1},eq:[['line',152,40,152,166,6]],at:'ank',anchor:[172,160]},
+curl:{A:{hip:[100,86],t:0,ank:[100,160],a:2,f:6},B:{hip:[100,86],t:0,ank:[100,160],a:10,f:150},anchor:[118,166]},
+inccurl:{A:{hip:[100,126],t:-32,ank:[132,160],kb:1,a:-10,f:-8},B:{hip:[100,126],t:-32,ank:[132,160],kb:1,a:-10,f:120},eq:[['line',104,132,76,86,8],['rect',84,128,36,7],['line',100,135,100,166,4]]},
+pushdown:{A:{hip:[98,86],t:10,ank:[100,160],ank2:[90,160],a:-4,f:150},B:{hip:[98,86],t:10,ank:[100,160],ank2:[90,160],a:-4,f:4},anchor:[132,12]},
+ohext:{A:{hip:[100,86],t:0,ank:[106,160],ank2:[92,160],a:172,f:-18},B:{hip:[100,86],t:0,ank:[106,160],ank2:[92,160],a:172,f:-178}},
+skull:{A:{hip:[118,112],t:-90,ank:[152,160],kb:1,a:196,f:-62},B:{hip:[118,112],t:-90,ank:[152,160],kb:1,a:196,f:-164},eq:[BENCH,...BENCHLEG]},
+dips:{A:{hip:[86,118],t:-4,ank:[150,160],kb:1,hand:[66,122],eb:-1},B:{hip:[86,140],t:-2,ank:[150,160],kb:1,hand:[66,122],eb:-1},eq:[['rect',28,123,44,7],['line',34,130,34,166,4],['line',66,130,66,166,4]]},
+calf:{A:{hip:[100,86],t:0,ank:[100,160],toe:[112,166],a:0,f:0},B:{hip:[100,76],t:0,ank:[100,150],toe:[112,166],a:0,f:0}},
+seatcalf:{A:{hip:[88,128],t:-4,ank:[128,160],toe:[140,166],kb:1,hand:[124,124]},B:{hip:[88,128],t:-4,ank:[128,150],toe:[140,166],kb:1,hand:[124,114]},eq:[['rect',64,130,46,7],['line',88,137,88,166,4]]},
+crunch:{A:{hip:[104,158],t:-92,ank:[142,160],kb:1,hand:[70,150],eb:1},B:{hip:[104,158],t:-60,ank:[142,160],kb:1,hand:[86,128],eb:1}},
+kcrunch:{A:{hip:[100,124],t:14,h:0,s:-90,hand:[118,88],eb:-1},B:{hip:[100,124],t:78,h:0,s:-90,hand:[134,112],eb:-1},anchor:[112,8]},
+hlr:{A:{hip:[98,130],t:0,h:0,s:0,hand:[100,30],eb:1},B:{hip:[98,130],t:-6,h:92,s:74,hand:[100,30],eb:1},eq:[['bar',66,28,134]]},
+deadbug:{A:{hip:[122,158],t:-90,h:180,s:90,a:180,f:180},B:{hip:[122,158],t:-90,h:112,s:104,h2:180,s2:90,a:262,f:262,a2:180,f2:180}},
+windmill:{front:1,A:{tilt:0,aR:178,fR:178,aL:4,fL:4,l:12},B:{tilt:-38,aR:178,fR:178,aL:2,fL:2,l:12}},
+walk:{front:1,A:{lL:6,lR:6,a:8,f:8,cx:100},B:{lL:6,lR:20,a:8,f:8,cx:108}},
+spanish:{A:{hip:[98,86],t:4,ank:[100,160],a:22,f:162},B:{hip:[76,122],t:34,ank:[100,160],a:40,f:178},at:'knee'}};
+// exercise → [pattern, hold ('db' dumbbell, 'kb' kettlebell, 'bb' barbell, 'pl' plate), line ('band'|'cable'), anchor override]
+const EXA={bench:['press','bb'],incdb:['incpress','db'],dbbench:['press','db'],mpress:['mpress'],dbfloor:['floorpress','db'],kbfloor:['floorpress','kb'],bandpress:['standpress',0,'band'],
+pushup:['pushup'],decpush:['declpush'],widepush:['pushup'],diamond:['pushup'],cfly:['fly',0,'cable'],pecdeck:['fly'],dbfly:['fly','db'],bandfly:['fly',0,'band'],
+pulldown:['pulldown',0,'cable'],crow:['seatrow',0,'cable'],pullup:['pullup'],chinup:['pullup'],csrow:['csrow','db'],bbrow:['row','bb'],dbrow:['row1','db'],kbrow:['row1','kb'],bandrow:['seatrow',0,'band'],bandpd:['pulldown',0,'band'],invrow:['invrow'],
+capull:['straightarm',0,'cable'],dbpull:['pullover','db'],bandsa:['straightarm',0,'band'],kbpull:['floorpull','kb'],
+ohp:['ohp','bb'],dbsp:['seatohp','db'],mshp:['seatohp'],kbpress:['ohp','kb'],bandohp:['ohp',0,'band',[100,166]],pike:['pike'],
+latr:['lateral','db'],clatr:['lateral',0,'cable',[140,166]],mlat:['lateral'],bandlat:['lateral',0,'band'],kbhalo:['halo','kb'],
+rpec:['revfly'],face:['facepull',0,'cable'],rdfly:['revfly','db'],bandpa:['revfly',0,'band'],bandface:['facepull',0,'band'],yraise:['yraise'],
+squat:['bbsquat','bb'],legpress:['legpress'],hack:['squat'],goblet:['squat','db'],kbgob:['squat','kb'],bwsq:['squat'],bandsq:['bbsquat',0,'band',[100,166]],
+dbbss:['bss','db'],kbbss:['bss','kb'],bss:['bss'],kbrl:['lunge','kb'],lunge:['lunge','db'],
+legext:['legext'],spanish:['spanish',0,'band',[186,128]],sissy:['squat'],
+rdl:['hinge','bb'],dbrdl:['hinge','db'],kbrdl:['hinge','kb'],kbswing:['swing','kb'],kbslrdl:['slrdl','kb'],bandgm:['gm',0,'band',[100,166]],slrdl:['slrdl'],
+lcurl:['lcurl'],scurl:['scurl'],dbcurl:['lcurl','db'],bandlc:['floorcurl',0,'band'],nordic:['nordic'],slide:['slide'],
+hipthrust:['thrust','bb'],dbht:['thrust','db'],kbht:['thrust','kb'],bandht:['thrust',0,'band',[96,166]],bridge:['bridge'],frog:['frog'],
+abd:['abd'],kick:['kick',0,'cable'],bandwalk:['walk',0,'band'],bandkick:['kick',0,'band'],
+ezcurl:['curl','bb'],inccurl:['inccurl','db'],ccurl:['curl',0,'cable'],hammer:['curl','db'],kbcurl:['curl','kb'],bandcurl:['curl',0,'band',[100,166]],towel:['curl'],
+pushdown:['pushdown',0,'cable'],ohext:['ohext',0,'cable',[60,20]],dbohext:['ohext','db'],skull:['skull','bb'],kbohext:['ohext','kb'],bandpush:['pushdown',0,'band'],bdip:['dips'],
+scalf:['calf'],seatcalf:['seatcalf','pl'],dbcalf:['calf','db'],kbcalf:['calf','kb'],slcalf:['calf'],
+ccrunch:['kcrunch',0,'cable'],hlr:['hlr'],kbws:['windmill','kb'],bandcr:['kcrunch',0,'band'],crunch:['crunch'],deadbug:['deadbug']};
+const PATDEF={custom:['squat']};
+function figMap(id){const e=X[id];if(EXA[id])return EXA[id];if(!e)return['squat'];
+  const byM={chest:'pushup',back:'row',sh:'ohp',rear:'revfly',quad:'squat',ham:'hinge',glute:'thrust',bi:'curl',tri:'pushdown',calf:'calf',abs:'crunch'};return[byM[e.m]||'squat']}
+function figHold(type,p,big){const [x,y]=p;
+  if(type==='db')return`<g class=fw><rect x="${x-9}" y="${y-2}" width="18" height="4" rx="2"/><rect x="${x-11}" y="${y-6}" width="5" height="12" rx="2"/><rect x="${x+6}" y="${y-6}" width="5" height="12" rx="2"/></g>`;
+  if(type==='kb')return`<g class=fw><path d="M${x-5} ${y+2} Q${x} ${y-6} ${x+5} ${y+2}" fill=none stroke-width=3 class=fws /><circle cx="${x}" cy="${y+10}" r="8"/></g>`;
+  if(type==='bb')return`<g class=fw><circle cx="${x}" cy="${y}" r="${big?13:12}"/><circle cx="${x}" cy="${y}" r="3" class=fwh /></g>`;
+  if(type==='pl')return`<g class=fw><rect x="${x-12}" y="${y-4}" width="24" height="8" rx="3"/></g>`;return''}
+function figSVG(id,k){const m=figMap(id),P=PAT[m[0]]||PAT.squat,hold=m[1],line=m[2],anc=m[3]||P.anchor;
+  const pose=fLerp(P.A,P.B,k),J=P.front?fFront(pose):fSide(pose),seg=(pts,c,w)=>`<polyline points="${pts.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')}" class=${c} stroke-width="${w}"/>`;
+  let s=`<line x1=0 y1=168 x2=200 y2=168 class=fgr />`;
+  (P.eq||[]).forEach(q=>{if(q[0]==='rect')s+=`<rect x="${q[1]}" y="${q[2]}" width="${q[3]}" height="${q[4]}" rx="3" class=feq />`;else if(q[0]==='line')s+=`<line x1="${q[1]}" y1="${q[2]}" x2="${q[3]}" y2="${q[4]}" stroke-width="${q[5]}" class=feqs />`;else if(q[0]==='bar')s+=`<line x1="${q[1]}" y1="${q[2]}" x2="${q[3]}" y2="${q[2]}" stroke-width="5" class=feqs />`});
+  const hands=[J.A[2],J.A2[2]];
+  if(line&&anc){const to=P.at==='hip'?[J.hip]:P.at==='ank'?[J.L[2]]:P.at==='knee'?[J.L[1]]:P.front?hands:[J.A[2]];to.forEach(t=>{s+=`<line x1="${anc[0]}" y1="${anc[1]}" x2="${t[0].toFixed(1)}" y2="${t[1].toFixed(1)}" class="${line==='band'?'fband':'fcable'}" />`});if(line==='cable')s+=`<circle cx="${anc[0]}" cy="${anc[1]}" r="5" class=feq />`}
+  if(P.front){s+=seg([J.L[0],J.L[2],J.L[3]],'fl',10)+seg([J.L2[0],J.L2[2],J.L2[3]],'fl',10)+seg([J.SL,J.SR],'fl',12)+`<polygon points="${[J.SL,J.SR,fAdd(J.hip,[10,0]),fAdd(J.hip,[-10,0])].map(q=>q.join(',')).join(' ')}" class=fbody />`+seg(J.A,'fl',8)+seg(J.A2,'fl',8)}
+  else{s+=seg([J.L2[0],J.L2[1],J.L2[2],J.L2[3]],'ff',9)+seg(J.A2,'ff',8)+seg([J.hip,J.sh],'fl',15)+seg([J.L[0],J.L[1],J.L[2],J.L[3]],'fl',10)+seg(J.A,'fl',8)}
+  s+=`<circle cx="${J.head[0].toFixed(1)}" cy="${J.head[1].toFixed(1)}" r="9" class=fhead />`;
+  if(P.pad)s+=`<circle cx="${J.L[2][0].toFixed(1)}" cy="${(J.L[2][1]-2).toFixed(1)}" r="6" class=feq />`;
+  if(P.plate)s+=`<line x1="${(J.L[3][0]+6).toFixed(1)}" y1="${(J.L[3][1]-18).toFixed(1)}" x2="${(J.L[2][0]+12).toFixed(1)}" y2="${(J.L[2][1]+18).toFixed(1)}" stroke-width=7 class=feqs />`;
+  if(hold){if(P.at==='hip')s+=figHold(hold,[J.hip[0],J.hip[1]-10],1);else if(P.at==='ank')s+=figHold(hold,J.L[2]);
+    else if(m[0]==='halo')s+=figHold(hold,[(hands[0][0]+hands[1][0])/2,hands[0][1]-4]);
+    else if(m[0]==='windmill')s+=figHold(hold,hands[1]);
+    else if(m[0]==='lcurl')s+=figHold(hold,J.L[2]);
+    else{s+=figHold(hold,hands[0]);if(P.front)s+=figHold(hold,hands[1])}}
+  return s}
+// How-to cues per movement pattern (setup · movement · common mistake), written for Kaizen
+const CUES={
+squat:['Feet about shoulder-width, toes slightly out. Hold the weight close to your chest.','Sit down between your heels, knees tracking over your toes, chest up. Stand by pushing the floor away.','Heels lifting or knees caving in.'],
+bbsquat:['Bar on your upper back, hands just outside your shoulders, feet shoulder-width.','Brace your core, sit down and slightly back until your thighs are about parallel, then drive up.','Rounding your lower back at the bottom.'],
+lunge:['Stand tall holding the weights at your sides.','Step into a long stride and lower the back knee towards the floor, front shin fairly vertical. Push back up through the front heel.','Front knee collapsing inward.'],
+bss:['Back foot laces-down on a bench, front foot about a stride ahead.','Lower straight down until the back knee nearly touches the floor, then drive up through the front foot.','Standing too close to the bench, so the front heel lifts.'],
+hinge:['Feet hip-width, weight in front of your thighs, knees soft.','Push your hips back and let the weight slide down your legs with a flat back until you feel your hamstrings stretch. Squeeze your glutes to stand.','Rounding your back or turning it into a squat.'],
+gm:['Band under your feet and over your shoulders, feet hip-width.','Hinge at the hips with a flat back until your torso is near horizontal, then drive your hips forward to stand.','Bending the knees too much.'],
+swing:['Bell a foot in front of you. Hinge and grab it with both hands.','Hike it back between your legs, then snap your hips forward so the bell floats to chest height. Let it fall and hinge again.','Lifting with your arms or squatting the swing.'],
+slrdl:['Stand on one leg with a soft knee, weight in the opposite hand.','Hinge forward while the free leg reaches straight back, keeping your hips square, then return.','Opening the hips sideways.'],
+press:['Lie with your eyes under the bar, shoulder blades squeezed together, feet planted.','Lower to mid-chest with elbows about 45° from your body, then press up and slightly back.','Bouncing off the chest or flaring the elbows to 90°.'],
+incpress:['Bench at about 30°, weights over your upper chest.','Lower with control to your upper chest, then press up over your shoulders.','Arching so much that it becomes a flat press.'],
+floorpress:['Lie on the floor, knees bent, weights above your chest.','Lower until your upper arms touch the floor, pause, then press up.','Slamming the elbows into the floor.'],
+mpress:['Set the seat so the handles line up with mid-chest.','Press forward until your arms are almost straight, then return slowly.','Shoulders rolling forward off the pad.'],
+standpress:['Band anchored behind you at chest height, staggered stance.','Press both hands forward until your arms are straight, then return slowly.','Leaning into the band instead of pressing.'],
+pushup:['Hands slightly wider than your shoulders, body in a straight line from head to heels.','Lower your chest towards the floor with elbows about 45° from your body, then push back up.','Hips sagging or piking up.'],
+declpush:['Feet on a bench, hands on the floor, body straight.','Lower your chest towards the floor, then push up.','Letting your lower back sag.'],
+pike:['Hands on the floor, hips high in an upside-down V.','Bend your elbows and lower the top of your head towards the floor between your hands, then press back up.','Elbows flaring straight out.'],
+ohp:['Weight at your shoulders, forearms vertical, core braced.','Press straight up until your arms lock out by your ears, then lower to your shoulders.','Leaning back to push the weight.'],
+seatohp:['Sit tall with your back on the pad, weights at shoulder height.','Press up until your arms are almost straight, then lower with control.','Arching your lower back off the pad.'],
+row:['Hinge forward with a flat back, arms hanging straight.','Pull the weight to your lower ribs, squeeze your shoulder blades, then lower slowly.','Jerking the weight with your lower back.'],
+row1:['One hand and knee on a bench (or hand braced), back flat, weight hanging.','Row the weight to your hip, elbow close to your side, then lower fully.','Twisting your torso to lift it.'],
+csrow:['Lie chest-down on an incline bench, weights hanging.','Row both weights to your sides, squeeze, then lower to a full stretch.','Lifting your chest off the pad.'],
+seatrow:['Sit tall, knees soft, arms reaching forward.','Pull the handle to your belly, elbows close, shoulders back, then let your arms extend fully.','Rocking your torso back and forth.'],
+pulldown:['Thighs under the pad, hands a little wider than your shoulders.','Pull the bar to your upper chest by driving your elbows down, then let your arms go straight up.','Leaning far back or pulling behind the neck.'],
+pullup:['Hang from the bar with straight arms, shoulders engaged.','Pull your chest towards the bar until your chin clears it, then lower all the way.','Kipping or half reps.'],
+invrow:['Lie under a sturdy table, grip the edge, body straight.','Pull your chest to the edge, squeeze your shoulder blades, then lower with control.','Hips dropping.'],
+pullover:['Lie across a bench holding one weight above your chest.','With a slight elbow bend, lower it behind your head until you feel a stretch, then pull it back over your chest.','Bending the elbows so much that it becomes a triceps move.'],
+floorpull:['Lie on the floor holding the bell above your chest.','Lower it behind your head in an arc, then pull it back over your chest.','Arching your lower back.'],
+straightarm:['Face the anchor, slight hip hinge, arms straight overhead on the handle.','Sweep your straight arms down to your thighs, squeeze your lats, then return.','Bending the elbows.'],
+lateral:['Stand tall, weights at your sides, slight bend in your elbows.','Raise your arms out to the sides until they are level with your shoulders, then lower slowly.','Shrugging or swinging the weight up.'],
+halo:['Hold the bell upside down by the horns at chest height.','Circle it slowly around your head, close to it, then reverse direction.','Moving your head instead of the bell.'],
+revfly:['Arms in front at shoulder height (or hinge forward for dumbbells).','Open your arms out wide by squeezing your shoulder blades, then return slowly.','Using momentum or shrugging.'],
+fly:['Arms open wide with a slight bend in your elbows.','Bring your hands together in front of your chest in a hugging arc, then open back to a stretch.','Turning it into a press by bending the elbows.'],
+facepull:['Anchor at face height, rope or band in both hands.','Pull towards your face, elbows high, ending with your hands beside your ears.','Pulling to your chest with low elbows.'],
+yraise:['Lie face down, arms overhead in a Y, thumbs up.','Lift your arms off the floor by squeezing between your shoulder blades, hold, then lower.','Lifting your head and neck instead.'],
+legpress:['Back flat on the pad, feet shoulder-width on the platform.','Lower until your knees are around 90°, then press the platform away without locking out.','Lower back peeling off the pad.'],
+legext:['Knees in line with the machine pivot, pad on your lower shins.','Straighten your knees fully, squeeze your quads, then lower slowly.','Kicking the weight up fast.'],
+scurl:['Knees in line with the machine pivot, pad above your heels.','Curl your heels down and back as far as you can, then return slowly.','Lifting your hips off the seat.'],
+lcurl:['Lie face down, knees just off the bench, pad above your heels.','Curl your heels towards your glutes, pause, then lower slowly.','Hips lifting off the bench.'],
+floorcurl:['Lie face down, band around your ankle, anchored behind you.','Curl your heel towards your glutes, then lower with control.','Arching your lower back.'],
+nordic:['Kneel with your ankles anchored, body straight from knees to head.','Lean forward as slowly as you can, using your hands to catch yourself, then push back up.','Bending at the hips.'],
+slide:['Lie on your back, heels on towels, hips lifted.','Slide your heels in towards your glutes while keeping your hips up, then slide them back out.','Letting your hips drop.'],
+thrust:['Upper back on a bench, weight across your hips, feet flat.','Drive your hips up until your body is flat from knees to shoulders, squeeze your glutes, then lower.','Arching your lower back at the top.'],
+bridge:['Lie on your back, one foot planted, the other leg raised.','Push through the planted heel to lift your hips, squeeze, then lower.','Pushing through your toes.'],
+frog:['Lie on your back, soles of your feet together, knees out.','Drive your hips up by squeezing your glutes, then lower.','Using your lower back.'],
+abd:['Sit tall in the machine, pads on the outside of your knees.','Push your knees apart, pause, then return slowly.','Rocking your torso.'],
+kick:['Hold a support, strap or band at your ankle.','Kick your leg back by squeezing your glute without arching your back, then return.','Swinging the leg with momentum.'],
+walk:['Band around your knees or ankles, slight squat.','Step sideways, keeping tension on the band and your toes forward.','Feet coming together and slack in the band.'],
+curl:['Stand tall, elbows by your sides.','Curl the weight up without moving your elbows forward, then lower all the way.','Swinging your body.'],
+inccurl:['Lean back on an incline bench, arms hanging straight down.','Curl up keeping your upper arms still, then lower to a full stretch.','Bringing your elbows forward.'],
+pushdown:['Face the anchor, elbows pinned to your sides.','Push down until your arms are straight, then let your forearms come back up to about 90°.','Elbows drifting forward.'],
+ohext:['Hold the weight overhead with your elbows pointing up.','Lower it behind your head by bending your elbows, then extend back up.','Flaring your elbows wide.'],
+skull:['Lie on a bench, arms vertical, bar above your forehead.','Bend at the elbows to lower the bar towards your forehead, then extend.','Letting your elbows drift towards your feet.'],
+dips:['Hands on the edge of a bench behind you, legs out in front.','Lower your body by bending your elbows to about 90°, then push back up.','Shoulders rolling forward at the bottom.'],
+calf:['Stand on the edge of a step if you can, holding support.','Rise onto your toes as high as you can, pause, then lower to a full stretch.','Bouncing at the bottom.'],
+seatcalf:['Sit with the weight on your knees, balls of your feet on a raised edge.','Lift your heels as high as you can, pause, then lower to a stretch.','Short, bouncy reps.'],
+crunch:['Lie on your back, knees bent, hands by your head.','Curl your shoulders off the floor by shortening your abs, then lower slowly.','Pulling on your neck.'],
+kcrunch:['Kneel facing the anchor, rope by your head.','Crunch down by curling your ribs towards your hips, then return.','Sitting your hips back instead of crunching.'],
+hlr:['Hang from a bar with straight arms.','Raise your legs by curling your pelvis up, then lower without swinging.','Swinging for momentum.'],
+deadbug:['Lie on your back, arms up, knees bent at 90° over your hips.','Lower the opposite arm and leg towards the floor, keeping your lower back flat, then switch sides.','Lower back arching off the floor.'],
+windmill:['Bell locked out overhead, feet wider than hip-width.','Push your hips out to the side and slide your free hand down your leg, eyes on the bell, then return.','Bending the arm holding the bell.']};
+let figRaf=null;
+function figTick(t){const els=document.querySelectorAll('svg.fig[data-ex]');if(!els.length){figRaf=null;return}
+  const c=(t/2600)%1,rm=matchMedia('(prefers-reduced-motion: reduce)').matches,k=rm?(c<.5?0:1):c<.42?(1-Math.cos(Math.PI*c/.42))/2:c<.5?1:c<.92?(1+Math.cos(Math.PI*(c-.5)/.42))/2:0;
+  els.forEach(el=>{el.innerHTML=figSVG(el.dataset.ex,k)});figRaf=requestAnimationFrame(figTick)}
+function figStart(){if(!figRaf)figRaf=requestAnimationFrame(figTick)}
+function figHTML(id){return`<svg class=fig data-ex="${esc(id)}" viewBox="0 -26 200 198" role=img aria-label="Animated demonstration of ${esc(X[id]?X[id].n:'exercise')}">${figSVG(id,0)}</svg>`}
+function howSheet(id){const e=X[id];if(!e)return;const m=figMap(id),c=CUES[m[0]]||['Set up in a stable position.','Move through the full range with control.','Rushing the reps.'];
+  modal(`<h3>${esc(e.n)}</h3><p class=mute>${M[e.m]} · ${e.k==='c'?'compound':'isolation'}</p><div class=figw>${figHTML(id)}</div>
+  ${e.custom?'<p class=mute>Your own exercise: the animation shows a similar movement.</p>':''}
+  <div class=cues><div><b>Setup</b><p>${esc(c[0])}</p></div><div><b>Movement</b><p>${esc(c[1])}</p></div><div><b>Avoid</b><p>${esc(c[2])}</p></div></div>
+  <div class=stack2><button class=btn data-act=close>Got it</button></div>`);figStart()}
+
 /* ---------- interactions ---------- */
 function startRest(sec){rest={end:Date.now()+sec*1000,buzz:0};$('#restbar').hidden=false;$('#restbar').classList.remove('done');document.body.classList.add('resting');$('#restl').textContent='rest';tickRest()}
 function stopRest(){rest=null;$('#restbar').hidden=true;document.body.classList.remove('resting')}
@@ -919,6 +1129,7 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i,row=b.closest('.set');
   switch(a){
   case'settings':settings();break;
+  case'how':howSheet(b.dataset.id);break;
   case'bsnooze':S.backupSnooze=Date.now()+864e5;save();render();break;
   case'snaps':{const l=await snapList();modal(`<h3>Automatic snapshots</h3><p class=mute>Saved automatically each week, on this phone only. Restoring replaces your current data, and Kaizen takes a fresh snapshot first so you can undo.</p><div class=dsum>${l.length?l.map(x=>`<div><b>${new Date(x.ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b><span>${x.n} workout${x.n===1?'':'s'}</span><button class="ghost sm" data-act=snapres data-ts=${x.ts} style="margin-top:8px">Restore this</button></div>`).join(''):'<div><span>No snapshots yet. The first one is taken a few seconds after you open the app.</span></div>'}</div><div class=stack2><button class=ghost data-act=close>Close</button></div>`);break}
   case'snapres':{const x=(await snapList()).find(y=>y.ts===+b.dataset.ts);if(!x)return;importing=JSON.parse(x.data);await snapTake(true);confirmM('Restore this snapshot?',`Your data will go back to ${fmtD(ymd(new Date(x.ts)))} (${x.n} workout${x.n===1?'':'s'}). Your current data was just snapshotted, so you can undo this.`,'import','Restore');break}

@@ -34,6 +34,7 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 - **When you max out your equipment**, it moves you on to more reps, then a harder variation, and tells you what to buy next (e.g. *"a 16 kg kettlebell would let you keep adding load"*).
 - **Exercises to avoid.** Exclude any exercise, or use presets for sore wrists, shoulders, knees or lower back. Kaizen swaps in safe alternatives automatically.
 - **Fully editable program.** Change sets, rep ranges, rest and notes, reorder or swap exercises, add days, or create your own exercises.
+- **Animated exercise demos** for every exercise, with setup, movement and "avoid" cues (original illustrations, drawn in code, no downloads).
 - **Rest timer, deload suggestions and a weekly calendar.**
 - **Automatic weekly snapshots and backup reminders**, so your data is never lost.
 
