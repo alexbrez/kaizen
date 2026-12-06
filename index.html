@@ -365,7 +365,7 @@ const SEC={chest:{tri:.5,sh:.25},sh:{tri:.5},back:{bi:.5,rear:.5},quad:{glute:.5
 const OLDN={'Όλο το σώμα A':'Full body A','Όλο το σώμα B':'Full body B','Όλο το σώμα Γ':'Full body C','Πάνω σώμα A':'Upper A','Κάτω σώμα A':'Lower A','Πάνω σώμα B':'Upper B','Κάτω σώμα B':'Lower B','Ώθηση A':'Push A','Έλξη A':'Pull A','Πόδια A':'Legs A','Ώθηση B':'Push B','Έλξη B':'Pull B','Πόδια B':'Legs B'};
 function migrate(){if(S){const f=o=>{if(o&&OLDN[o.name])o.name=OLDN[o.name]};(S.program.days||[]).forEach(f);f(S.active);(S.sessions||[]).forEach(f);
   if(!Array.isArray(S.profile.eq))S.profile.eq={g:PRE.gym,d:['db','bench'],b:[]}[S.profile.eq]||PRE.gym.slice();
-  S.custom=Array.isArray(S.custom)?S.custom:[];S.prefs=Object.assign({autoRest:true,rirC:2,rirI:1,excl:[]},S.prefs||{});if(!Array.isArray(S.prefs.excl))S.prefs.excl=[];
+  S.custom=Array.isArray(S.custom)?S.custom:[];S.prefs=Object.assign({autoRest:true,rirC:2,rirI:1,excl:[],backupEvery:7},S.prefs||{});if(!Array.isArray(S.prefs.excl))S.prefs.excl=[];
   if(!S.profile.inv){const e=S.profile.eq||[];S.profile.inv={db:e.includes('db')?DBS.filter(w=>w>=2):[],kb:e.includes('kb')?[8,12,16,20,24]:[],band:e.includes('band')?[0,1,2,3]:[],bb:e.includes('bb')?300:0,bench:e.includes('bench')?2:0,bar:e.includes('bar'),cable:e.includes('cable'),mach:e.includes('mach')}}
   S.profile.eq=tokens(S.profile.inv);if((S.v||0)<3){S.v=3;S.program.days.forEach(d=>d.ex.forEach(x=>{const e=BASE.find(b=>b.id===x.id);if(e&&e.k==='c'&&(x.rest===150||x.rest===180)&&S.profile.goal!=='str')x.rest=120}))}
   S.food=S.food&&typeof S.food==='object'?S.food:{};S.foods=Array.isArray(S.foods)?S.foods:[];S.bw=Array.isArray(S.bw)?S.bw:[];S.sessions=Array.isArray(S.sessions)?S.sessions:[]}rebuildEx()}
@@ -398,6 +398,14 @@ const LK='anodos-v1';
 let S=null;try{S=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
 if(S&&!(S.profile&&S.program))S=null;migrate();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+/* ---------- automatic snapshots (kept on this device, separate from the live data) ---------- */
+const SNAP_KEEP=6;
+function snapDB(){return new Promise((res,rej)=>{try{const r=indexedDB.open('kaizen-snapshots',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'ts'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function snapList(){try{const db=await snapDB();return await new Promise(res=>{const q=db.transaction('s').objectStore('s').getAll();q.onsuccess=()=>res((q.result||[]).sort((a,b)=>b.ts-a.ts));q.onerror=()=>res([])})}catch(e){return[]}}
+async function snapTake(force){if(!S)return;try{const l=await snapList();if(!force&&l[0]&&Date.now()-l[0].ts<7*864e5)return;const db=await snapDB(),tx=db.transaction('s','readwrite'),st=tx.objectStore('s');
+  st.put({ts:Date.now(),n:S.sessions.length,data:JSON.stringify(S)});l.slice(SNAP_KEEP-1).forEach(x=>st.delete(x.ts))}catch(e){}}
+setTimeout(()=>snapTake(),4000);
+const backupDue=()=>S&&S.prefs.backupEvery>0&&(S.sessions.length||Object.keys(S.food).length)&&Date.now()-(S.lastExport||S.created||0)>S.prefs.backupEvery*864e5&&Date.now()>(S.backupSnooze||0);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!(window.claude&&window.claude.use)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 let DB=null,UID=null,dirtyCore=false,dirtyM=new Set(),syncT=null,chain=Promise.resolve(),cloud='local';
 const monthOf=d=>'s-'+String(d).slice(0,7),fmonth=d=>'f-'+String(d).slice(0,7);
@@ -609,7 +617,7 @@ function planSummary(p){const P=gen(p),v=planVol(P),w=p.w,tdee=estTDEE(p,w),t=go
 
 function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.days.length,d=P.days[di],last=S.sessions[S.sessions.length-1],t=targets(),ft=dayTot(today());
   const mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));const wk=S.sessions.filter(s=>s.date>=ymd(mon)).length,st=deloadOn()?[]:stalled();
-  return`${calStrip()}${deloadOn()?`<section class=banner><b>Deload week</b><p class=mute>Half the sets at about 10% lighter, until ${fmtD(addDays(S.deload,7))}.</p><button class="ghost sm" data-act=deloadoff>End deload</button></section>`:st.length>=3?`<section class=banner><b>Recovery check</b><p class=mute>${st.length} lifts have stopped improving for 3 sessions. A lighter week (half the sets, about 10% less weight) can help you recover. Research on deloads is limited, so this is optional.</p><button class="ghost sm" data-act=deload>Start a deload week</button></section>`:''}
+  return`${calStrip()}${backupDue()?`<section class=banner><b>Time for your backup</b><p class=mute>Your data lives only on this phone. Save a copy so you never lose it. In the share sheet, choose Save to Files → On My iPhone to keep it offline.</p><div class=daytools><button class=btn data-act=dl>Back up now</button><button class="ghost sm" data-act=bsnooze>Tomorrow</button></div></section>`:''}${deloadOn()?`<section class=banner><b>Deload week</b><p class=mute>Half the sets at about 10% lighter, until ${fmtD(addDays(S.deload,7))}.</p><button class="ghost sm" data-act=deloadoff>End deload</button></section>`:st.length>=3?`<section class=banner><b>Recovery check</b><p class=mute>${st.length} lifts have stopped improving for 3 sessions. A lighter week (half the sets, about 10% less weight) can help you recover. Research on deloads is limited, so this is optional.</p><button class="ghost sm" data-act=deload>Start a deload week</button></section>`:''}
   <section class="card hero"><p class=kick>Day ${di+1} of ${P.days.length} · this week ${wk}/${S.profile.days}</p><h2>${esc(d.name)}</h2>
   <div class=chips>${P.days.map((x,i)=>`<button class="chip ${i===di?'on':''}" data-act=pick data-i=${i}>${i+1}. ${esc(x.name)}</button>`).join('')}</div>
   <ol class=exlist>${d.ex.filter(x=>X[x.id]).map(x=>{const e=X[x.id],s=suggest(x);return`<li><b>${esc(e.n)}</b><span>${x.sets} × ${s.r||x.lo} reps${s.w?` · ${fmtN(s.w)} kg`:''} · ${s.rir} RIR</span><small>${esc(s.note)}</small></li>`}).join('')}</ol>
@@ -775,7 +783,9 @@ function settings(){modal(`<h3>Settings</h3><p class=mute id=cloudline>${cloudTe
 <h4>On-device AI</h4><p class=mute id=aistat style="margin:0">${esc(aiStatus())}</p>
 ${hasGPU()?`<label class=lbl>Model<select id=llmsel>${LLMS.map(([id,l])=>`<option value="${id}" ${(S.prefs.llm||LLMS[0][0])===id?'selected':''}>${l}</option>`).join('')}</select></label>
 <button class=ghost data-act=aion>${S.prefs.aiOn?(llm?'Loaded':'Load now'):'Download and turn on'}</button>${S.prefs.aiOn?'<button class="ghost danger" data-act=aioff>Turn off</button>':''}`:''}
-<h4>Backup</h4><p class=mute style="margin:0">Keep a copy every few weeks.</p>
+<h4>Backup</h4><p class=mute style="margin:0">${S.lastExport?`Last backup: ${fmtD(ymd(new Date(S.lastExport)))}.`:'No backup saved yet.'} Kaizen also keeps automatic snapshots on this phone every week (the last ${SNAP_KEEP}). Snapshots protect against mistakes, but not against deleting the app, so save a backup file too.</p>
+<label class=lbl>Remind me to back up<select id=bkev>${[[7,'Every week'],[14,'Every 2 weeks'],[30,'Every month'],[0,'Never']].map(([v,l])=>`<option value=${v} ${+S.prefs.backupEvery===v?'selected':''}>${l}</option>`).join('')}</select></label>
+<button class=ghost data-act=snaps>Restore a snapshot</button>
 <button class=ghost data-act=dl>Download backup file</button><button class=ghost data-act=copy>Copy data</button>
 <label class=ghost>Restore from file<input type=file id=imp accept="application/json,.json" hidden></label>
 <textarea id=imptxt rows=3 placeholder="…or paste copied data here" aria-label="Data to restore"></textarea><button class=ghost data-act=imptxt>Restore from text</button>
@@ -851,7 +861,7 @@ function wizNext(){wizSync();const k=STEPS[W.i],p=W.p;
   if(W.i<STEPS.length-1){W.i++;render();scrollTo(0,0);return}
   const prof={sex:p.sex,age:+p.age,h:+p.h,w:+p.w,goal:p.goal,exp:p.exp,days:+p.days,len:+p.len,inv:p.inv||presetInv('none'),eq:tokens(p.inv),act:+p.act,prio:(p.prio||[]).slice(0,2)};
   if(S){S.profile=prof;if(W.rebuild){S.program=gen(prof);S.next=0;S.active=null}else fixProgram()}
-  else{S={v:2,profile:prof,program:null,next:0,active:null,bw:[{d:today(),kg:prof.w}],sessions:[],custom:[],prefs:{autoRest:true,rirC:2,rirI:1,excl:[]},food:{},foods:[]};rebuildEx();S.program=gen(prof);migrate()}
+  else{S={v:2,profile:prof,program:null,next:0,active:null,bw:[{d:today(),kg:prof.w}],sessions:[],custom:[],prefs:{autoRest:true,rirC:2,rirI:1,excl:[],backupEvery:7},food:{},foods:[],created:Date.now()};rebuildEx();S.program=gen(prof);migrate()}
   const reb=!W||W.rebuild;W=null;tab='today';save();render();scrollTo(0,0);toast(reb?'Your plan is ready.':'Profile saved.')}
 
 document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input[type=radio]')&&!ev.target.closest('.inv')){const t=ev.target,at=W.i;W.p[t.name]=t.value;setTimeout(()=>{if(W&&W.i===at&&STEPS[W.i]!=='plan')wizNext()},180);return}
@@ -860,6 +870,9 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i,row=b.closest('.set');
   switch(a){
   case'settings':settings();break;
+  case'bsnooze':S.backupSnooze=Date.now()+864e5;save();render();break;
+  case'snaps':{const l=await snapList();modal(`<h3>Automatic snapshots</h3><p class=mute>Saved automatically each week, on this phone only. Restoring replaces your current data, and Kaizen takes a fresh snapshot first so you can undo.</p><div class=dsum>${l.length?l.map(x=>`<div><b>${new Date(x.ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b><span>${x.n} workout${x.n===1?'':'s'}</span><button class="ghost sm" data-act=snapres data-ts=${x.ts} style="margin-top:8px">Restore this</button></div>`).join(''):'<div><span>No snapshots yet. The first one is taken a few seconds after you open the app.</span></div>'}</div><div class=stack2><button class=ghost data-act=close>Close</button></div>`);break}
+  case'snapres':{const x=(await snapList()).find(y=>y.ts===+b.dataset.ts);if(!x)return;importing=JSON.parse(x.data);await snapTake(true);confirmM('Restore this snapshot?',`Your data will go back to ${fmtD(ymd(new Date(x.ts)))} (${x.n} workout${x.n===1?'':'s'}). Your current data was just snapshotted, so you can undo this.`,'import','Restore');break}
   case'aion':S.prefs.aiOn=true;save();b.textContent='Loading…';ensureLLM().then(()=>{b.textContent='Loaded'}).catch(()=>{b.textContent='Try again'});break;
   case'aioff':S.prefs.aiOn=false;llm=null;llmLoading=null;save();settings();break;
   case'avoid':AV=null;avoidSheet();break;
@@ -937,10 +950,10 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
     else if(p==='import'&&importing){const old=S?allKeys():[];S=importing;importing=null;S.active=S.active||null;migrate();save([...old,...allKeys()]);render();toast('Your data has been restored.')}break}
   case'dl':{const json=JSON.stringify(S),fn='kaizen-backup-'+today()+'.json';let dl=null;try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
     if(!dl){const file=new File([json],fn,{type:'application/json'});
-      try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Kaizen backup'});toast('Backup ready. Save it to Files.');return}}catch(e){if(e&&e.name==='AbortError')return}
-      try{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Backup downloaded.')}catch(e){toast("Couldn't save the file; use Copy data instead.")}return}
-    try{await dl.save({filename:fn,data:new Blob([json],{type:'application/json'})});toast('Backup saved.')}catch(e){try{await dl.save({filename:fn,data:json});toast('Backup saved.')}catch(e2){toast("The download didn't complete.")}}break}
-  case'copy':try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Copied. Paste it into a note to keep it.')}catch(e){toast("Copying wasn't allowed.")}break;
+      try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Kaizen backup'});S.lastExport=Date.now();save();render();toast('Backup saved.');return}}catch(e){if(e&&e.name==='AbortError')return}
+      try{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);S.lastExport=Date.now();save();render();toast('Backup downloaded.')}catch(e){toast("Couldn't save the file; use Copy data instead.")}return}
+    try{await dl.save({filename:fn,data:new Blob([json],{type:'application/json'})});S.lastExport=Date.now();save();toast('Backup saved.')}catch(e){try{await dl.save({filename:fn,data:json});toast('Backup saved.')}catch(e2){toast("The download didn't complete.")}}break}
+  case'copy':try{await navigator.clipboard.writeText(JSON.stringify(S));S.lastExport=Date.now();save();toast('Copied. Paste it into a note to keep it.')}catch(e){toast("Copying wasn't allowed.")}break;
   case'imptxt':tryImport($('#imptxt').value);break;
   case'ask':ask(b.dataset.q);break;
   case'restplus':if(rest){rest.end=Math.max(rest.end,Date.now())+30000;rest.buzz=0;$('#restbar').classList.remove('done')}break;
@@ -962,6 +975,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(W){wizSync();return}
   if(t.id==='afmeal'&&AF){AF.meal=t.value;return}
   if(t.id==='llmsel'){S.prefs.llm=t.value;llm=null;llmLoading=null;save();setAiMsg(aiStatus());return}
+  if(t.id==='bkev'){S.prefs.backupEvery=+t.value;save();return}
   if(t.id==='autorest'){S.prefs.autoRest=t.checked;save()}
   if(t.id==='rirc'||t.id==='riri'){S.prefs[t.id==='rirc'?'rirC':'rirI']=+t.value;save();render()}
   if(t.id==='exsel'){selEx=t.value;if(ro){ro.disconnect();ro=null}drawProg()}

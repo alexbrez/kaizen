@@ -35,6 +35,7 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 - **Exercises to avoid.** Exclude any exercise, or use presets for sore wrists, shoulders, knees or lower back. Kaizen swaps in safe alternatives automatically.
 - **Fully editable program.** Change sets, rep ranges, rest and notes, reorder or swap exercises, add days, or create your own exercises.
 - **Rest timer, deload suggestions and a weekly calendar.**
+- **Automatic weekly snapshots and backup reminders**, so your data is never lost.
 
 ### Progress
 - **Muscle map.** A front and back body view coloured by a training score for each muscle, based on weekly hard sets and strength trend.
@@ -65,7 +66,9 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 | **What's public** | Only the app's source code in this repository |
 | **Who can see your data** | Nobody. Each person who opens the app gets their own private, local copy. |
 
-> **Backups:** your data lives on your device, so deleting the app deletes the data. Use **Settings → Download backup file** every few weeks and save the file to Files or iCloud Drive.
+> **Backups:** your data lives on your device, so deleting the app deletes the data. Kaizen protects it in two ways:
+> - **Automatic weekly snapshots** are kept inside the app (the last 6). Restore one from **Settings → Restore a snapshot**. They protect against mistakes, but not against deleting the app.
+> - **A backup reminder** appears on the Today screen every week (you can change how often in Settings). Tap **Back up now** → **Save to Files** → **On My iPhone** to keep a copy that stays offline.
 >
 > ⚠️ **Never upload a backup file to this repository.** Backups contain personal data.
 
