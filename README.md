@@ -1,0 +1,166 @@
+<div align="center">
+
+<img src="icon-192.png" width="96" alt="Kaizen app icon">
+
+# Kaizen
+
+**Your personal trainer and nutritionist, built on research, kept private on your phone.**
+
+*Kaizen (改善): continuous improvement through small steps, every session.*
+
+[Open the app](./) · [Features](#features) · [Privacy](#privacy) · [Install](#install-on-iphone) · [The science](#the-science)
+
+</div>
+
+---
+
+## Overview
+
+Kaizen is a free, offline-first training and nutrition app that runs in the browser and installs on your home screen like a native app. It builds a program from **the equipment you actually own** and adjusts every set from how hard it felt. It tracks your food against targets that learn from your own data.
+
+There are no accounts, no servers and no tracking. **Everything you log stays on your device.**
+
+---
+
+## Features
+
+### Training
+- **Guided setup.** Answer one question per screen (goal, experience, schedule, workout length, equipment, priority muscles) and Kaizen builds your program from the answers.
+- **Built from your exact equipment.** Enter the specific weights you own, for example *one 12 kg kettlebell and a medium band*. Kaizen only programs what you can actually do.
+- **Smart progressive overload.** Log reps and reps in reserve (RIR). Kaizen estimates your strength and sets the next load:
+  - During a workout, it adjusts your remaining sets after each one.
+  - Between sessions, it adds a rep or adds weight, and pulls back after two weeks of struggling.
+  - It only suggests weights you actually own.
+- **When you max out your equipment**, it moves you on to more reps, then a harder variation, and tells you what to buy next (e.g. *"a 16 kg kettlebell would let you keep adding load"*).
+- **Exercises to avoid.** Exclude any exercise, or use presets for sore wrists, shoulders, knees or lower back. Kaizen swaps in safe alternatives automatically.
+- **Fully editable program.** Change sets, rep ranges, rest and notes, reorder or swap exercises, add days, or create your own exercises.
+- **Rest timer, deload suggestions and a weekly calendar.**
+
+### Progress
+- **Muscle map.** A front and back body view coloured by a training score for each muscle, based on weekly hard sets and strength trend.
+- Estimated-1RM charts for every exercise, personal records, and weekly sets per muscle against the 10–20 set target.
+- Full workout history.
+
+### Nutrition
+- **Food diary** with breakfast, lunch, dinner and snacks, a calorie ring and macro bars.
+- **Targets that learn.** Calories start from an equation validated in active adults. After about 10 days of logging food and weighing in, Kaizen measures your real maintenance calories from your own data.
+- **Weight trend** with a 7-day average, plus feedback on your rate of change.
+- Built-in foods, *My foods*, quick add, and "Same as yesterday".
+
+### On-device AI (optional)
+- A coach and nutritionist chat that knows your program, recent workouts and today's food.
+- Rough food and meal estimates.
+- Runs **entirely on your phone** using an open model. Nothing is sent to any AI service.
+
+---
+
+## Privacy
+
+| | |
+|---|---|
+| **Where your data lives** | Only on your device, inside the installed app's storage |
+| **Accounts** | None |
+| **Servers / database** | None. The app is static files. |
+| **Analytics / tracking** | None |
+| **What's public** | Only the app's source code in this repository |
+| **Who can see your data** | Nobody. Each person who opens the app gets their own private, local copy. |
+
+> **Backups:** your data lives on your device, so deleting the app deletes the data. Use **Settings → Download backup file** every few weeks and save the file to Files or iCloud Drive.
+>
+> ⚠️ **Never upload a backup file to this repository.** Backups contain personal data.
+
+**Outside requests**, none of which include your data:
+- **Web fonts:** loaded from Google Fonts.
+- **On-device AI:** only if you turn it on. The runtime library and model are downloaded once from public servers, then everything runs offline.
+
+---
+
+## Install on iPhone
+
+1. Open the app link in **Safari**.
+2. Tap **Share** → **Add to Home Screen**. Keep **Open as Web App** on, then tap **Add**.
+3. Always launch Kaizen from the home-screen icon. It works offline after the first launch.
+
+It also works in any modern desktop or Android browser.
+
+### Moving data between devices
+**Settings → Download backup file** on the old device, then **Settings → Restore from file** on the new one.
+
+---
+
+## On-device AI
+
+| Model | Download | Best for |
+|---|---|---|
+| Llama 3.2 1B (default) | ~0.7 GB | Balanced |
+| Qwen 2.5 1.5B | ~1.1 GB | Better answers, newer phones |
+| SmolLM2 360M | ~0.25 GB | Older or lower-memory devices |
+
+**Setup:** go to Settings → On-device AI → *Download and turn on*. Use Wi-Fi for the first download.
+
+**Requirements:** WebGPU, which means iOS 26 or later on an iPhone 15 Pro or newer, or a recent desktop Chrome, Edge or Safari. Every other feature works without it.
+
+> These are small models. Treat their answers and food estimates as guidance, not exact values.
+
+---
+
+## The science
+
+Every rule Kaizen uses is linked to published research. In the app, tap any numbered badge or open **Program → The science behind your plan**.
+
+| Rule | Source |
+|---|---|
+| 10–20 weekly hard sets per muscle | Schoenfeld, Ogborn & Krieger, *J Sports Sci* (2017) |
+| Train each muscle twice a week | Schoenfeld, Ogborn & Krieger, *Sports Med* (2016) |
+| Rep ranges; light loads still build muscle near failure | Schoenfeld et al., *J Strength Cond Res* (2017) |
+| Stop 1–2 reps short of failure | Refalo et al., *Sports Med* (2023) |
+| Reps-in-reserve autoregulation | Zourdos et al., *J Strength Cond Res* (2016); Helms et al., *Strength Cond J* (2016) |
+| Rest ~2 min compounds, ~90 s isolation | Singer et al., *Front Sports Act Living* (2024); Schoenfeld et al., *J Strength Cond Res* (2016) |
+| Protein 1.6–2.2 g/kg | Morton et al., *Br J Sports Med* (2018) |
+| Fat loss 0.5–1% body weight/week | Helms, Aragon & Fitschen, *J Int Soc Sports Nutr* (2014) |
+| Muscle gain 0.25–0.5% body weight/week | Iraki et al., *Sports* (2019) |
+| Resting energy for active adults | ten Haaf & Weijs, *PLoS One* (2014); O'Neill et al., *Sports Med* (2023) |
+| Workout energy (METs) | 2024 Adult Compendium of Physical Activities |
+
+---
+
+## Host your own copy
+
+Kaizen is a static site, so any free static host works.
+
+**GitHub Pages**
+1. Create a **public** repository and upload these files to its root.
+2. Go to **Settings → Pages → Deploy from a branch → `main` / root**, then **Save**.
+3. After about a minute the app is live at `https://<username>.github.io/<repository>/`.
+
+**Updating:** upload the new `index.html` (and any other changed files). Users' data stays on their devices through updates.
+
+### Files
+
+```
+index.html             The whole app (HTML, CSS, JavaScript)
+manifest.webmanifest   Home-screen install settings
+sw.js                  Service worker for offline use
+icon-180.png           iOS home-screen icon
+icon-192.png           App icon
+icon-512.png           App icon (large)
+```
+
+---
+
+## Built with
+
+- Plain HTML, CSS and JavaScript, with no frameworks and no build step
+- Browser `localStorage` for private on-device storage
+- [WebLLM](https://github.com/mlc-ai/web-llm) and WebGPU for the optional on-device AI. Each model's own licence applies.
+- Built-in food values are approximate, based on USDA FoodData Central
+
+---
+
+## Disclaimer
+
+Kaizen gives general fitness and nutrition guidance based on published research averages. It is **not medical advice**. Talk to a doctor before starting a new training or nutrition program, especially if you have pain, an injury or a medical condition. If an exercise hurts, stop, add it to **Exercises to avoid**, and get checked by a professional.
+
+<div align="center">
+<sub>Small steps. Every session.</sub>
+</div>
