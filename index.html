@@ -206,6 +206,11 @@ details.hist{border-top:1px solid var(--line);padding:12px 0}details.hist summar
 .seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--chip);padding:4px;border-radius:16px;width:100%;margin-top:8px}
 .seg2 button{min-height:42px;border:0;border-radius:12px;background:none;color:var(--mute);font:600 14px Inter,sans-serif}.seg2 button.on{background:var(--grad);color:#fff}
 .dsum{display:grid;gap:8px;margin-top:10px}.dsum>div{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.dsum b{display:block}.dsum span{font-size:13px;color:var(--mute)}
+.micw{position:relative;margin-top:8px}.micw textarea{padding-right:64px;min-height:96px}
+.mic{position:absolute;right:8px;bottom:8px;width:48px;height:48px;border-radius:50%;border:0;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px -8px rgb(37 99 255/.7)}
+.mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mic.on{background:#e5484d;box-shadow:0 0 0 0 rgb(229 72 77/.5);animation:pulse 1.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgb(229 72 77/0)}100%{box-shadow:0 0 0 0 rgb(229 72 77/0)}}
 @media(max-width:420px){.nhero{flex-direction:column;align-items:stretch}.ringw{align-self:center}}
 </style>
 <svg width=0 height=0 style="position:absolute" aria-hidden=true><defs><linearGradient id=kg x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="#2563ff"/><stop offset=1 stop-color="#22b8ff"/></linearGradient></defs></svg>
@@ -717,7 +722,7 @@ function drawFood(){const svg=$('#ch2');if(!svg)return;const b=(S.bw||[]).slice(
 /* ---------- sheets ---------- */
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
 function modal(h){const m=$('#modal');m.innerHTML=`<div class=sheet role=dialog aria-modal=true>${h}</div>`;m.hidden=false}
-function closeM(){const m=$('#modal');m.hidden=true;m.innerHTML='';AF=null}
+function closeM(){if(rec){try{rec.abort()}catch(e){}rec=null}const m=$('#modal');m.hidden=true;m.innerHTML='';AF=null}
 function confirmM(title,text,act,yes){pend=act;modal(`<h3>${title}</h3><p class=mute>${text}</p><div class=stack2><button class="btn" data-act=yes>${yes}</button><button class=ghost data-act=close>Cancel</button></div>`)}
 function science(focus){modal(`<h3>The science behind Kaizen</h3><p class=mute>Each rule the app uses and the research behind it. Studies report averages, so your own logs fine-tune everything.</p>
   <div class=sci>${RULES.map(([h,txt,rs])=>`<div><b>${h}</b><p>${txt}</p>${rs.map(k=>`<p class="cite ${k===focus?'hl':''}" id="ref-${k}"><span>${Object.keys(REFS).indexOf(k)+1}</span><a href="${REFS[k][1]}" target=_blank rel=noopener>${esc(REFS[k][0])}</a></p>`).join('')}</div>`).join('')}</div>
@@ -754,7 +759,8 @@ function foodSheet(){const A=AF;
     else body=`<div class=srch><input id=afq type=search placeholder="Search any food…" aria-label="Search foods" value="${esc(A.q)}"><button class=btn data-act=aisearch ${A.busy?'disabled':''}>${A.busy?'Searching…':'Search all'}</button></div><p class="mute sm" id=ainote>Built-in foods appear as you type. Search all asks the on-device AI for anything else (rough estimates).</p><div class=pick id=aflist>${foodList(A.q)}</div>`}
   if(A.tab==='quick')body=`<p class="mute sm">Type the numbers from the label (per serving).</p><form id=qaf><label class=lbl>Food name<input name=n maxlength=60 required placeholder="e.g. Protein bar" value="${esc((A.lbl||{}).n||'')}"></label><div class=row3><label>Calories<input name=kcal inputmode=decimal required value="${esc((A.lbl||{}).kcal??'')}"></label><label>Protein (g)<input name=p inputmode=decimal value="${esc((A.lbl||{}).p??'')}"></label><label>Carbs (g)<input name=c inputmode=decimal value="${esc((A.lbl||{}).c??'')}"></label></div><div class=row3><label>Fat (g)<input name=f inputmode=decimal value="${esc((A.lbl||{}).f??'')}"></label><label>Servings<input name=q inputmode=decimal value=1></label><span></span></div>
     <label class=chkline><input type=checkbox name=keep checked><span>Save to My foods for next time</span></label><div class=stack2><button class=btn type=submit>Add</button></div></form>`;
-  if(A.tab==='ai')body=`<p class=mute>Describe what you ate, with amounts if you know them. The on-device AI makes a rough estimate, and you check it before adding.</p><textarea id=aiq rows=3 placeholder="e.g. 2 eggs scrambled with a slice of toast and a coffee with milk">${esc(A.text||'')}</textarea>
+  if(A.tab==='ai')body=`<p class=mute>Describe what you ate, with amounts if you know them. The on-device AI makes a rough estimate, and you check it before adding.</p><div class=micw><textarea id=aiq rows=3 placeholder="e.g. 2 eggs scrambled with a slice of toast and a coffee with milk">${esc(A.text||'')}</textarea><button type=button class="mic ${rec?'on':''}" data-act=mic aria-label="${rec?'Stop listening':'Speak instead of typing'}" aria-pressed=${rec?'true':'false'}><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>
+    <p class="mute sm" id=micnote>${rec?'Listening… say what you ate, then tap the mic to stop.':'Tap the mic and say what you ate. Your phone turns your speech into text, and only the text is kept.'}</p>
     <div class=stack2><button class=btn data-act=aiest ${A.busy?'disabled':''}>${A.busy?'Estimating…':'Estimate'}</button></div>
     ${A.ai?`<div class=ailist>${A.ai.map((x,i)=>`<label class=chkline><input type=checkbox data-ai=${i} checked><span><b>${esc(x.n)}</b>${x.g?` · ${fmtK(x.g)} g`:''}<br><small class=mute>${fmtK(x.kcal)} kcal · P ${fmtN(x.p)} · C ${fmtN(x.c)} · F ${fmtN(x.f)}</small></span></label>`).join('')}</div><div class=stack2><button class=btn data-act=aiadd>Add selected</button></div>`:''}<p class=mute id=ainote></p>`;
   modal(head+body+'<div class=stack2><button class=ghost data-act=close>Done</button></div>');if(A.tab==='search'&&A.pick)afPrev()}
@@ -844,6 +850,20 @@ async function aiEstimate(){const t=($('#aiq')||{}).value||'';AF.text=t;if(!t.tr
     if(!AF)return;AF.ai=its.length?its:null;AF.busy=false;foodSheet();const n=$('#ainote');if(n)n.textContent=its.length?'Rough on-device estimate. Edit with Quick add if something looks off.':"Couldn't estimate that. Try adding amounts, or use Quick add."}
   catch(e){if(!AF)return;AF.busy=false;foodSheet();const n=$('#ainote');if(n)n.textContent=aiErr(e)}}
 
+/* ---------- speech to text for "Describe it" ---------- */
+let rec=null;
+function micUI(){const m=document.querySelector('[data-act=mic]'),n=$('#micnote');if(m){m.classList.toggle('on',!!rec);m.setAttribute('aria-pressed',rec?'true':'false');m.setAttribute('aria-label',rec?'Stop listening':'Speak instead of typing')}
+  if(n)n.textContent=rec?'Listening… say what you ate, then tap the mic to stop.':'Tap the mic and say what you ate. Your phone turns your speech into text, and only the text is kept.'}
+function keyboardMic(msg){const ta=$('#aiq');if(ta)ta.focus();const n=$('#micnote');if(n)n.textContent=msg||'Voice input isn’t available here. Tap the microphone key on your iPhone keyboard to dictate instead.'}
+function toggleMic(){if(rec){try{rec.stop()}catch(e){}return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){keyboardMic();return}
+  const ta=$('#aiq'),base=ta&&ta.value.trim()?ta.value.trim()+' ':'';let got=false;
+  try{rec=new SR();rec.lang=navigator.language||'en-US';rec.interimResults=true;rec.continuous=false;
+    rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;got=true;const el=$('#aiq');if(el){el.value=base+t;if(AF)AF.text=el.value}};
+    rec.onerror=e=>{const er=e&&e.error;rec=null;micUI();keyboardMic(er==='not-allowed'||er==='service-not-allowed'?'Microphone access is off for this app. Use the microphone key on your keyboard, or allow it in iPhone Settings.':er==='no-speech'?'Didn’t catch that. Tap the mic and try again.':'Voice input didn’t work here. Use the microphone key on your keyboard instead.')};
+    rec.onend=()=>{rec=null;micUI();if(got){const n=$('#micnote');if(n)n.textContent='Got it. Check the text, then tap Estimate.'}};
+    rec.start();micUI()}catch(e){rec=null;micUI();keyboardMic()}}
+
 /* ---------- interactions ---------- */
 function startRest(sec){rest={end:Date.now()+sec*1000,buzz:0};$('#restbar').hidden=false;$('#restbar').classList.remove('done');document.body.classList.add('resting');$('#restl').textContent='rest';tickRest()}
 function stopRest(){rest=null;$('#restbar').hidden=true;document.body.classList.remove('resting')}
@@ -927,13 +947,14 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   case'delbw':S.bw=S.bw.filter(x=>x.d!==b.dataset.d);save();render();break;
   case'fday':{const n=addDays(fdate,+b.dataset.n);if(n<=today()){fdate=n;render()}break}
   case'fadd':AF={meal:b.dataset.m||(fdate===today()?defMeal():'d'),tab:'search',q:'',pick:null,ai:null,busy:false,text:''};foodSheet();break;
-  case'aftab':AF.tab=b.dataset.t;AF.pick=null;AF.lbl=null;foodSheet();break;
+  case'aftab':if(rec){try{rec.abort()}catch(e){}rec=null}AF.tab=b.dataset.t;AF.pick=null;AF.lbl=null;foodSheet();break;
   case'afpick':{const [t,k]=b.dataset.k.split(':');if(t==='a'){const f=(AF.aires||[])[+k];if(!f)return;AF.pick={...f,per100:true}}else if(t==='b'){const f=FOODS[+k];if(!f)return;AF.pick={n:f[0],kcal:f[1],p:f[2],c:f[3],f:f[4],sv:f[5],svl:f[6],per100:true}}else{const f=S.foods.find(x=>x.id===k);if(!f)return;AF.pick={...f,per100:false}}foodSheet();break}
   case'afsv':$('#afamt').value=b.dataset.g;afPrev();break;
   case'afback':AF.pick=null;foodSheet();break;
   case'afaddpick':{const f=AF.pick,amt=num($('#afamt').value);if(!amt||amt<=0){toast('Enter an amount.');return}const k=f.per100?amt/100:amt;
     addFood([{n:f.per100?`${f.n} (${fmtK(amt)} g)`:amt===1?f.n:`${f.n} ×${fmtN(amt)}`,kcal:f.kcal*k,p:f.p*k,c:f.c*k,f:f.f*k}]);closeM();render();toast('Added.');break}
-  case'aiest':aiEstimate();break;
+  case'mic':toggleMic();break;
+  case'aiest':if(rec){try{rec.stop()}catch(e){}}aiEstimate();break;
   case'aisearch':aiSearch();break;
   case'aiadd':{const sel=[...document.querySelectorAll('[data-ai]')].filter(c=>c.checked).map(c=>AF.ai[+c.dataset.ai]);if(!sel.length)return;addFood(sel);closeM();render();toast(`Added ${sel.length} item${sel.length>1?'s':''}.`);break}
   case'fdel':{const l=S.food[fdate]||[];S.food[fdate]=l.filter(x=>x.id!==b.dataset.id);if(!S.food[fdate].length)delete S.food[fdate];save([fmonth(fdate)]);render();break}
