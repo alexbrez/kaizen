@@ -46,7 +46,9 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 - **Food diary** with breakfast, lunch, dinner and snacks, a calorie ring and macro bars.
 - **Targets that learn.** Calories start from an equation validated in active adults. After about 10 days of logging food and weighing in, Kaizen measures your real maintenance calories from your own data.
 - **Weight trend** with a 7-day average, plus feedback on your rate of change.
-- Built-in foods, *My foods*, quick add, and "Same as yesterday".
+- **7,800+ foods** from the USDA database, searchable offline, with real serving sizes ("1 large egg", "1 cup, sliced").
+- *My foods*, quick add, and "Same as yesterday".
+- **Speak your meal:** tap the mic in *Describe it* and say what you ate. Your phone's dictation turns it into text.
 
 ### On-device AI (optional)
 - A coach and nutritionist chat that knows your program, recent workouts and today's food.
@@ -142,6 +144,7 @@ Kaizen is a static site, so any free static host works.
 
 ```
 index.html             The whole app (HTML, CSS, JavaScript)
+foods.json             USDA food database, compacted (values per 100 g)
 manifest.webmanifest   Home-screen install settings
 sw.js                  Service worker for offline use
 icon-180.png           iOS home-screen icon
@@ -156,7 +159,7 @@ icon-512.png           App icon (large)
 - Plain HTML, CSS and JavaScript, with no frameworks and no build step
 - Browser `localStorage` for private on-device storage
 - [WebLLM](https://github.com/mlc-ai/web-llm) and WebGPU for the optional on-device AI. Each model's own licence applies.
-- Built-in food values are approximate, based on USDA FoodData Central
+- Food data: U.S. Department of Agriculture, Agricultural Research Service, Beltsville Human Nutrition Research Center. *FoodData Central* (SR Legacy, April 2018). Public domain (CC0 1.0). [fdc.nal.usda.gov](https://fdc.nal.usda.gov/)
 
 ---
 
