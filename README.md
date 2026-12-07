@@ -35,6 +35,7 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 - **Exercises to avoid.** Exclude any exercise, or use presets for sore wrists, shoulders, knees or lower back. Kaizen swaps in safe alternatives automatically.
 - **Fully editable program.** Change sets, rep ranges, rest and notes, reorder or swap exercises, add days, or create your own exercises.
 - **Animated exercise demos** for every exercise, with setup, movement and "avoid" cues (original illustrations, drawn in code, no downloads).
+- **Barcode scanning and branded products.** Scan a barcode with the camera, or search millions of supermarket products from Open Food Facts. Products you've scanned work offline, and anything missing is remembered after you type its label once.
 - **Google Drive sync (optional).** Sign in with Google to keep your data in a hidden folder of your own Drive, sync between devices and restore on a new phone.
 - **Training blocks** of 6 weeks. Main compound lifts stay fixed so progress can be tracked; at the end of each block Kaizen offers to swap isolation exercises for new variations of the same muscles.
 - **Mobility routines** of 5, 10 or 15 minutes (full body, hips & lower back, shoulders & upper back, legs & ankles), with a guided timer and animated moves. Each length is its own hand-built routine that covers the whole area, not one list cut short. Pick your rest days and they appear on Today.
@@ -99,6 +100,7 @@ To turn it on for your copy of the app, set up a free Google Cloud project once:
 | **Accounts** | None |
 | **Servers / database** | None. The app is static files. Sync talks straight from your phone to your Google Drive. |
 | **Analytics / tracking** | None |
+| **Food lookups** | Product search and barcode scans send only the search words or barcode number to Open Food Facts. Nothing about you is sent. |
 | **What's public** | Only the app's source code in this repository |
 | **Who can see your data** | Nobody. Each person who opens the app gets their own private, local copy. |
 
@@ -193,7 +195,9 @@ icon-512.png           App icon (large)
 
 ## Built with
 
-- Plain HTML, CSS and JavaScript, with no frameworks and no build step
+- Product data: [Open Food Facts](https://world.openfoodfacts.org) contributors, [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/)
+- Barcode reading on iPhone: [barcode-detector](https://github.com/Sec-ant/barcode-detector) (MIT), which uses ZXing-C++ WebAssembly
+- Plain HTML, CSS and JavaScript with no frameworks. `tools/build.py` assembles `index.html` from `src/`.
 - Browser `localStorage` for private on-device storage
 - [WebLLM](https://github.com/mlc-ai/web-llm) and WebGPU for the optional on-device AI. Each model's own licence applies.
 - Food data: U.S. Department of Agriculture, Agricultural Research Service, Beltsville Human Nutrition Research Center. *FoodData Central* (SR Legacy, April 2018). Public domain (CC0 1.0). [fdc.nal.usda.gov](https://fdc.nal.usda.gov/)
