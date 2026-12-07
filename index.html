@@ -151,6 +151,7 @@ details.hist{border-top:1px solid var(--line);padding:12px 0}details.hist summar
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--chip);padding:4px;border-radius:16px;margin:14px 0}
 .srh{margin:14px 0 6px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .scanw{position:relative;margin:6px 0 10px;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:4/3}.scanw video{width:100%;height:100%;object-fit:cover;display:block}.scanw .scanbox{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:2px solid var(--acc2);border-radius:12px;box-shadow:0 0 0 999px rgb(0 0 0/.35)}
+.help details{border-bottom:1px solid var(--line,rgb(127 127 127/.18));padding:12px 2px}.help summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}.help summary::after{content:'+';color:var(--mute)}.help details[open] summary::after{content:'–'}.help p{margin:8px 0 0;color:var(--mute);font-size:14px;line-height:1.5}
 .seg button{min-height:42px;border:0;border-radius:12px;background:none;color:var(--mute);font:600 14px Inter,sans-serif}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0/.08)}
 .pick{display:grid;gap:6px;margin-top:10px}.pick button{text-align:left;justify-content:flex-start;min-height:48px}.pick small{color:var(--mute);font-weight:400}
 .pickd{margin-top:6px}.ailist{margin-top:8px}.ailist small{font-size:13px}
@@ -483,7 +484,7 @@ function flush(){if(!DB||!UID||!S)return;const col=DB.collection('data/users/'+U
     for(const m of ms){const b=monthBody(m);if(b)await col.doc(m).set(b);else await col.doc(m).delete()}
     setCloud('ok')}catch(e){setCloud(e&&e.code==='quota_exceeded'?'full':'err');ms.forEach(m=>dirtyM.add(m));if(doCore)dirtyCore=true}})}
 function setCloud(s){cloud=s;const el=$('#cloudline');if(el)el.textContent=cloudText()}
-function cloudText(){return{ok:'Your data is saved to your account and on this device.',slow:'Your account is slow to respond; data is kept on this device for now.',err:"Couldn't save to your account; your data is on this device. Keep a backup.",full:'Storage is full. Download a backup and delete old entries.',local:'Your data is saved on this device. Keep a backup.'}[cloud]}
+function cloudText(){return{ok:'Your data is saved to your account and on this device.',slow:'Your account is slow to respond; data is kept on this device for now.',err:"Couldn't save to your account; your data is on this device. Keep a backup.",full:'Storage is full. Download a backup and delete old entries.',local:''}[cloud]}
 (async()=>{try{if(!window.claude||!claude.use)return;const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
   const id=await u.id();if(!id)return;DB=d;UID=id;const t=setTimeout(()=>setCloud('slow'),10000);
   const snap=await d.collection('data/users/'+id).get();clearTimeout(t);
@@ -537,19 +538,19 @@ async function gSync(manual){if(!gOn()||!G.on||gBusy)return;if(!gLive()){gState=
   catch(e){gState=e.auth?'expired':'err';if(manual&&e.auth)gSignIn()}
   gBusy=false;gUI()}
 const gCount=x=>`${x.sessions.length} workout${x.sessions.length===1?'':'s'}, ${Object.keys(x.food||{}).length} food days, last change ${new Date(x.upd||0).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`;
-function gConflict(R){modal(`<h3>Two versions of your data</h3><p class=mute>This phone and your Google Drive both have changes. Choose which one to keep. Kaizen saves a snapshot of this phone's data first, so you can undo from Settings → Restore a snapshot.</p>
+function gConflict(R){modal(`<h3>Two versions of your data</h3><p class=mute>Both changed. Which one to keep?</p>
   <div class=dsum><div><b>This phone</b><span>${gCount(S)}</span></div><div><b>Google Drive</b><span>${gCount(R)}</span></div></div>
   <div class=stack2><button class=btn data-act=gkeepr>Use Google Drive version</button><button class=ghost data-act=gkeepl>Keep this phone's version</button></div>`)}
 function gSched(){if(!gOn()||!G.on||!gLive())return;clearTimeout(gT);gT=setTimeout(()=>gSync(),4000)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(G.on&&gLive())gSync()}else if(gT){gSync()}});
-function gText(){if(!G.on)return"Sign in to save your data in a hidden folder in your own Google Drive and sync it between your devices. Only Kaizen can open that folder. Kaizen has no server, so nobody else sees your data, not even the app's developer.";
-  const who=G.email?`Signed in as ${G.email}.`:'Signed in with Google.',when=G.last?` Last synced ${new Date(G.last).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}.`:'';
-  return who+({busy:' Syncing…',err:" Couldn't reach Google Drive just now. Your data is safe on this phone.",expired:when+' Google asks you to reconnect every hour or so. Tap Sync now when you want to sync.'}[gState]||when)}
+function gText(){if(!G.on)return'Sync and back up to your own Drive.';
+  const who=G.email||'Signed in',when=G.last?` · synced ${new Date(G.last).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:'';
+  return who+({busy:' · syncing…',err:" · couldn't sync",expired:when}[gState]||when)}
 function gUI(){const el=$('#gline');if(el)el.textContent=gText()}
-function gSection(){if(!gOn())return location.protocol==='https:'&&!(window.claude&&window.claude.use)?`<h4>Google Drive sync</h4><p class=mute style="margin:0">Not set up yet. Add your Google client ID to config.js to turn it on.</p>`:'';
+function gSection(){if(!gOn())return location.protocol==='https:'&&!(window.claude&&window.claude.use)?`<h4>Google Drive sync</h4><p class=mute style="margin:0">Not set up.</p>`:'';
   return`<h4>Google Drive sync</h4><p class=mute id=gline style="margin:0">${esc(gText())}</p>${G.on?`<button class=btn data-act=gsync>Sync now</button><button class="ghost danger" data-act=goff>Disconnect Google</button>`:`<button class=btn data-act=gin>Sign in with Google</button>`}`}
 function gBanner(){if(!gOn()||!G.on||gLive()||!S||!(S.upd>(G.base||0))||Date.now()-(G.last||0)<864e5)return'';
-  return`<section class=banner><b>Sync with Google Drive</b><p class=mute>You have changes from the last day that aren't in your Drive yet.</p><div class=daytools><button class=btn data-act=gsync>Sync now</button></div></section>`}
+  return`<section class=banner><b>Sync with Google Drive</b><p class=mute>Changes not synced.</p><div class=daytools><button class=btn data-act=gsync>Sync now</button></div></section>`}
 setTimeout(()=>{if(G.on&&gLive())gSync()},600);
 
 /* ---------- smart overload engine ---------- */
@@ -694,14 +695,14 @@ function bodySvg(st){const side=bodySide,parts=BODY[side],sh=p=>`<g data-m=${p.m
 function muscleCard(){const st=muscleStats(),o=st[selMus];
   const tr=o.trend==null?'no strength trend yet':`strength ${o.trend>=0?'+':''}${fmtN(o.trend)}% over 6 weeks`;
   const tip=o.score===0?`Not in your recent workouts. Add an exercise for it in Program if you want it to grow.`:o.sets<10?`Below 10 sets a week. Adding 2–4 sets would likely speed up growth.`:o.sets>20?'Above 20 sets a week. More may not add much; watch recovery.':o.trend!=null&&o.trend<0?'Volume is good but strength is slipping. Check sleep, food and effort.':'In the target range and progressing. Keep going.';
-  return`<section class=card><div class=dayh><h3>Muscle map</h3><button class="ghost sm" data-act=science data-r=vol>How it's scored</button></div>
+  return`<section class=card><div class=dayh><h3>Muscle map</h3></div>
   <div class=bodyw><div class=seg2><button class="${bodySide==='front'?'on':''}" data-act=bside data-s=front>Front</button><button class="${bodySide==='back'?'on':''}" data-act=bside data-s=back>Back</button></div>
   ${bodySvg(st)}
   <div class=mdet><div class=mh><i style="background:${scoreCol(o.score)}"></i>${M[selMus]}</div><div class=ms><span>${o.label}</span><b>${o.score?fmtN(o.score):'–'}<small style="font-size:12px;color:var(--mute)">/10</small></b></div>
   <div class=mbar><i style="width:${o.score*10}%;background:${scoreCol(o.score)}"></i></div>
-  <p class=mute>${fmtN(o.sets)} hard sets a week (target 10–20) · ${tr}. ${tip}</p></div></div>
+  <p class=mute>${fmtN(o.sets)} sets/week · ${tr}</p></div></div>
   <div class=mleg><span><i style="background:${scoreCol(3)}"></i>Needs work</span><span><i style="background:${scoreCol(5.5)}"></i>Fair</span><span><i style="background:${scoreCol(7)}"></i>Good</span><span><i style="background:${scoreCol(9)}"></i>Excellent</span></div>
-  <p class="mute sm">The score is out of 10. Up to 6 points come from your weekly hard sets over the last 2 weeks, compared with the 10–20 target. Up to 4 points come from your estimated strength trend over the last 6 weeks. It measures your training, not muscle size or genetics.</p></section>`}
+  </section>`}
 
 /* ---------- views ---------- */
 let wkOff=0,bodySide='front',selMus='chest',tab='today',W=null,chat=[],busy=false,rest=null,ro=null,selEx=null,swapCtx=null,pend=null,fdate=today(),AF=null,addCtx=null,importing=null;
@@ -712,34 +713,32 @@ const refBtn=k=>`<button class=ref data-act=science data-r="${k}" aria-label="Se
 const STEPS=['goal','sex','body','exp','days','len','eq','prio','act','plan'];
 function startWizard(){W={i:0,rebuild:true,p:JSON.parse(JSON.stringify(S?S.profile:{sex:'m',age:28,h:178,w:78,goal:'hyp',exp:'int',days:4,len:60,inv:presetInv('gym'),eq:tokens(presetInv('gym')),act:2,prio:[]}))}}
 function vWiz(){const k=STEPS[W.i],p=W.p,n=STEPS.length;let q='',sub='',body='';
-  if(k==='goal'){q="What's your main goal?";sub='It sets your rep ranges, calories and rate of weight change.';body=Object.keys(GOAL).map(g=>big('goal',g,GOAL[g],GOALD[g],p.goal)).join('')}
-  if(k==='sex'){q='Your sex';sub='Used only in the calorie equation.';body=big('sex','m','Male','',p.sex)+big('sex','f','Female','',p.sex)}
-  if(k==='body'){q='About your body';sub='Height and weight drive your calorie and protein targets.';body=`<div class=row3><label>Age<input data-w=age type=number inputmode=numeric min=14 max=90 value="${esc(p.age)}"></label><label>Height (cm)<input data-w=h type=number inputmode=numeric min=120 max=230 value="${esc(p.h)}"></label><label>Weight (kg)<input data-w=w inputmode=decimal value="${esc(p.w)}"></label></div>`}
-  if(k==='exp'){q='How long have you lifted consistently?';sub='Beginners progress fastest and need fewer sets to grow.';body=big('exp','beg','Less than a year','Beginner',p.exp)+big('exp','int','1–3 years','Intermediate',p.exp)+big('exp','adv','More than 3 years','Advanced',p.exp)}
-  if(k==='days'){q='How many days a week can you train?';sub='Every option trains each muscle at least twice a week.';body=[2,3,4,5,6].map(d=>big('days',d,d+' days',SPLD[d],p.days)).join('')}
+  if(k==='goal'){q="What's your main goal?";sub='';body=Object.keys(GOAL).map(g=>big('goal',g,GOAL[g],GOALD[g],p.goal)).join('')}
+  if(k==='sex'){q='Your sex';sub='';body=big('sex','m','Male','',p.sex)+big('sex','f','Female','',p.sex)}
+  if(k==='body'){q='About your body';sub='';body=`<div class=row3><label>Age<input data-w=age type=number inputmode=numeric min=14 max=90 value="${esc(p.age)}"></label><label>Height (cm)<input data-w=h type=number inputmode=numeric min=120 max=230 value="${esc(p.h)}"></label><label>Weight (kg)<input data-w=w inputmode=decimal value="${esc(p.w)}"></label></div>`}
+  if(k==='exp'){q='How long have you lifted consistently?';sub='';body=big('exp','beg','Less than a year','Beginner',p.exp)+big('exp','int','1–3 years','Intermediate',p.exp)+big('exp','adv','More than 3 years','Advanced',p.exp)}
+  if(k==='days'){q='How many days a week can you train?';sub='';body=[2,3,4,5,6].map(d=>big('days',d,d+' days',SPLD[d],p.days)).join('')}
   if(k==='len'){q='How long is each workout?';body=[45,60,75,90].map(m=>big('len',m,m+' minutes',{45:'Up to 5 exercises',60:'Up to 6 exercises',75:'Up to 7 exercises',90:'Up to 8 exercises'}[m],p.len)).join('')}
-  if(k==='eq'){q='Your equipment';sub="Everything is built only from what you own. Add the exact weights, e.g. just a 12 kg kettlebell. Bodyweight moves are always included.";body=`<div class=chips><button type=button class=chip data-act=preset data-p=gym>Full gym</button><button type=button class=chip data-act=preset data-p=none>Start from nothing</button></div>${invUI(p.inv)}`}
-  if(k==='prio'){q='Any muscles to bring up?';sub='Optional, up to 2. They get extra weekly sets.';body=`<div class=opts style="margin-top:10px">${Object.entries(M).map(([v,l])=>opt('prio',v,l,p.prio,'checkbox')).join('')}</div>`}
-  if(k==='act'){q='How active are you outside workouts?';sub='This sets your starting calories. Kaizen corrects them from your logs later.';body=Object.entries(ACT).map(([v,[t,d]])=>big('act',v,t,d,p.act)).join('')}
-  if(k==='plan'){q='Your plan';sub='Built from your answers. Every rule comes from published research; tap a number to see the study.';body=planSummary(p)+(S?`<label class=chkline><input type=checkbox id=wreb ${W.rebuild?'checked':''}><span>Rebuild my program from these answers (replaces edits you made to it)</span></label>`:'')}
+  if(k==='eq'){q='Your equipment';sub='Add the exact weights you own.';body=`<div class=chips><button type=button class=chip data-act=preset data-p=gym>Full gym</button><button type=button class=chip data-act=preset data-p=none>Start from nothing</button></div>${invUI(p.inv)}`}
+  if(k==='prio'){q='Any muscles to bring up?';sub='Optional, up to 2.';body=`<div class=opts style="margin-top:10px">${Object.entries(M).map(([v,l])=>opt('prio',v,l,p.prio,'checkbox')).join('')}</div>`}
+  if(k==='act'){q='How active are you outside workouts?';sub='';body=Object.entries(ACT).map(([v,[t,d]])=>big('act',v,t,d,p.act)).join('')}
+  if(k==='plan'){q='Your plan';sub='';body=planSummary(p)+(S?`<label class=chkline><input type=checkbox id=wreb ${W.rebuild?'checked':''}><span>Rebuild my program from these answers (replaces edits you made to it)</span></label>`:'')}
   return`<section class="card wiz"><div class=wbar><i style="width:${(W.i+1)/n*100}%"></i></div><p class=kick>Step ${W.i+1} of ${n}</p><h2>${q}</h2>${sub?`<p class=mute>${sub}</p>`:''}<div class=wbody>${body}</div>
   ${!S&&W.i===0&&gOn()?`<button class="ghost sm" data-act=gin style="margin-top:14px;width:100%">Already use Kaizen? Restore from Google Drive</button>`:''}<div class=wnav>${W.i>0?'<button class=ghost data-act=wback>Back</button>':S?'<button class=ghost data-act=wcancel>Cancel</button>':'<span></span>'}<button class=btn data-act=wnext>${k==='plan'?(S?'Save':'Start training'):'Continue'}</button></div></section>`}
 function planSummary(p){const P=gen(p),v=planVol(P),w=p.w,tdee=estTDEE(p,w),t=goalTargets(p,w,tdee),c=p.goal==='str'?'4–6':'6–10',i=p.goal==='str'?'8–12':'10–15';
   const avg=Math.round(mean(['chest','back','quad','ham','sh'].map(m=>v[m]||0)));
-  return`<p class=invline><b>Built only from:</b> ${esc(invText(p.inv))}</p><ul class=why>
-  <li><b>${P.days.length} days · ${esc(SPLD[p.days])}</b>, so every muscle is trained twice a week ${refBtn('freq')}</li>
-  <li><b>About ${avg} sets per major muscle each week</b>, inside the 10–20 range linked to growth ${refBtn('vol')}</li>
-  <li><b>${c} reps on compound lifts, ${i} on isolation lifts</b> ${refBtn('load')}</li>
-  <li><b>Stop 1–2 reps short of failure.</b> You rate reps in reserve after each set, and the load adjusts itself ${refBtn('fail')}${refBtn('rir')}</li>
-  <li><b>3 minutes of rest</b> on compound lifts ${refBtn('rest')}</li>
-  <li><b>${fmtK(t.kcal)} kcal a day</b> to start: maintenance about ${fmtK(tdee)} kcal (resting energy, daily activity and workouts) ${p.goal==='cut'?'minus a deficit for about −0.75% body weight a week':p.goal==='hyp'?`plus a surplus for about +${fmtN(t.rate*100)}% a week`:'plus a small surplus'} ${refBtn('tenhaaf')}${refBtn('met')}${refBtn(p.goal==='cut'?'cut':'bulk')}</li>
-  <li><b>${t.pro} g protein a day</b> ${refBtn('pro')}</li></ul>
+  return`<p class=invline>${esc(invText(p.inv))}</p><ul class=why>
+  <li><b>${P.days.length} days</b> · ${esc(SPLD[p.days])} ${refBtn('freq')}</li>
+  <li><b>~${avg} sets</b>/muscle/week ${refBtn('vol')}</li>
+  <li><b>${c} reps</b> compound · <b>${i}</b> isolation ${refBtn('load')}</li>
+  <li><b>1–2 reps</b> from failure ${refBtn('fail')}</li>
+  <li><b>${fmtK(t.kcal)} kcal</b> · <b>${t.pro} g</b> protein ${refBtn('pro')}</li></ul>
   <div class=pv>${P.days.map(d=>`<div><b>${esc(d.name)}</b><span>${d.ex.map(x=>esc(X[x.id].n)).join(' · ')}</span></div>`).join('')}</div>`}
 
 function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.days.length,d=P.days[di],last=S.sessions[S.sessions.length-1],t=targets(),ft=dayTot(today());
   const mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));const wk=S.sessions.filter(s=>s.date>=ymd(mon)).length,st=deloadOn()?[]:stalled();
   const ex=d.ex.filter(x=>X[x.id]),sets=ex.reduce((a,x)=>a+x.sets,0),mins=Math.round(ex.reduce((a,x)=>a+x.sets*(x.rest+45),0)/60/5)*5;
-  const banners=`${backupDue()?`<section class=banner><b>Time for your backup</b><p class=mute>Your data lives only on this phone. Save a copy so you never lose it. In the share sheet, choose Save to Files → On My iPhone to keep it offline.</p><div class=daytools><button class=btn data-act=dl>Back up now</button><button class="ghost sm" data-act=bsnooze>Tomorrow</button></div></section>`:''}${deloadOn()?`<section class=banner><b>Deload week</b><p class=mute>Half the sets at about 10% lighter, until ${fmtD(addDays(S.deload,7))}.</p><button class="ghost sm" data-act=deloadoff>End deload</button></section>`:st.length>=3?`<section class=banner><b>Recovery check</b><p class=mute>${st.length} lifts have stopped improving for 3 sessions. A lighter week (half the sets, about 10% less weight) can help you recover. Research on deloads is limited, so this is optional.</p><button class="ghost sm" data-act=deload>Start a deload week</button></section>`:''}`;
+  const banners=`${backupDue()?`<section class=banner><b>Time for your backup</b><p class=mute>Save a copy of your data.</p><div class=daytools><button class=btn data-act=dl>Back up now</button><button class="ghost sm" data-act=bsnooze>Tomorrow</button></div></section>`:''}${deloadOn()?`<section class=banner><b>Deload week</b><p class=mute>Half the sets at about 10% lighter, until ${fmtD(addDays(S.deload,7))}.</p><button class="ghost sm" data-act=deloadoff>End deload</button></section>`:st.length>=3?`<section class=banner><b>Recovery check</b><p class=mute>${st.length} lifts stalled. A lighter week may help.</p><button class="ghost sm" data-act=deload>Start a deload week</button></section>`:''}`;
   return`<section class="card hero today"><div class=th><p class=kick>Day ${di+1} of ${P.days.length}</p><span class=wkpill>${wk}/${S.profile.days} this week</span></div>
   <h2>${esc(d.name)}</h2>
   ${ex.length?`<div class=tstats><div><b>${ex.length}</b><span>exercises</span></div><div><b>${sets}</b><span>sets</span></div><div><b>~${mins}</b><span>min</span></div></div>
@@ -748,7 +747,7 @@ function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.day
   ${last?`<p class=tlast>Last workout · ${fmtD(last.date)} · ${esc(last.name)}</p>`:''}</section>
   ${mobPlanned(today())&&!S.sessions.some(s=>s.date===today())?mobCard(0):''}${blockBanner()}${gBanner()}${banners}${calStrip()}
   ${ex.length?`<section class=card><div class=dayh><h3>Today's plan</h3><span class=mute>${ex.length} exercises</span></div>
-  <ol class=exlist>${ex.map(x=>{const e=X[x.id],s=suggest(x);return`<li><b>${esc(e.n)}</b><span>${x.sets} × ${s.r||x.lo} reps${s.w?` · ${fmtN(s.w)} kg`:''} · ${s.rir} RIR</span><small>${esc(s.note)}</small><button class="ghost sm howb" data-act=how data-id="${esc(x.id)}" aria-label="How to do ${esc(e.n)}"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8 5.5v13l10.5-6.5z"/></svg></button></li>`}).join('')}</ol></section>`:''}
+  <ol class=exlist>${ex.map(x=>{const e=X[x.id],s=suggest(x);return`<li><b>${esc(e.n)}</b><span>${x.sets} × ${s.r||x.lo} reps${s.w?` · ${fmtN(s.w)} kg`:''} · ${s.rir} RIR</span><button class="ghost sm howb" data-act=how data-id="${esc(x.id)}" aria-label="How to do ${esc(e.n)}"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8 5.5v13l10.5-6.5z"/></svg></button></li>`}).join('')}</ol></section>`:''}
   <section class=card><div class=dayh><h3>Today's food</h3><button class="ghost sm" data-tab2=food>Open diary</button></div>
   ${mrow('Calories',ft.kcal,t.kcal,'kcal')}${mrow('Protein',ft.p,t.pro,'g')}
   ${S.supps.length?`<p class=lbl style="margin-top:12px">Supplements · ${[...suppTaken(today())].length}/${S.supps.length}</p><div class="slist compact">${suppRows(today(),1)}</div>`:''}</section>
@@ -756,7 +755,7 @@ function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.day
 const elapsed=()=>S.active?mmss(Math.floor((Date.now()-S.active.start)/1000)):'';
 function vActive(){const A=S.active;
   return`<section class="card hero"><p class=kick>In progress · <span id=elapsed>${elapsed()}</span>${A.deload?' · deload':''}</p><h2>${esc(A.name)}</h2>
-  <p class=mute>Log weight, reps and RIR (reps you had left). Tap ✓ when a set is done. Kaizen adjusts your next sets from how it went.</p></section>
+  </section>
   ${A.items.map((it,ii)=>{const e=X[it.id];if(!e)return'';const s=it.sug||{},lt=lastTxt(it.id),pw=(it.adj&&it.adj.w)||s.w;
   return`<section class="card ex"><div class=exh><div><h3>${esc(e.n)}</h3><p class=mute>${M[e.m]} · ${it.sets.length} × ${s.r||it.lo} (range ${it.lo}–${it.hi}) · ${s.rir??tRIR(e)} RIR · rest ${mmss(it.rest)}</p></div><div class=exb><button class="ghost sm" data-act=how data-id="${esc(it.id)}">How to</button><button class="ghost sm" data-act=swap data-i=${ii}>Swap</button></div></div>
   ${lt?`<p class=last>Last time ${esc(lt)}</p>`:''}${it.note?`<p class=last>Your note: ${esc(it.note)}</p>`:''}<p class=tip>${esc(it.adj?it.adj.msg:s.note||'')}</p>
@@ -771,24 +770,24 @@ function vActive(){const A=S.active;
 
 function vPlan(){const P=S.program,p=S.profile;
   return`<section class="card hero"><p class=kick>${P.days.length} days/week · ${GOAL[p.goal]} · block ${blockInfo().n}, week ${blockInfo().wk} of ${BLOCK_WEEKS}</p><h2>Your program</h2><p class=invline><b>Equipment:</b> ${esc(invText(p.inv))} <button class="ghost sm" data-act=equip>Edit</button></p>
-  <p class=mute>Tap Edit on any exercise to change its sets, reps, rest or note, move it, or remove it. You can also add exercises, create your own, and rename or add days.</p>
-  <button class="ghost sm" data-act=science>The science behind your plan</button></section>
+  
+</section>
   ${P.days.map((d,di)=>`<section class=card><div class=dayh><h3>${di+1}. ${esc(d.name)}</h3><button class="ghost sm" data-act=dren data-d=${di}>Rename</button></div>
   <ol class=exlist>${d.ex.map((x,j)=>{const e=X[x.id];if(!e)return'';return`<li><b>${esc(e.n)}</b><span>${x.sets} × ${x.lo}–${x.hi} · ${M[e.m]} · rest ${mmss(x.rest)}${x.note?' · '+esc(x.note):''}</span><button class="ghost sm" data-act=pedit data-d=${di} data-j=${j}>Edit</button></li>`}).join('')}</ol>
   ${d.ex.length?'':'<p class=mute>No exercises yet.</p>'}
   <div class=daytools><button class="ghost sm" data-act=padd data-d=${di}>+ Add exercise</button>${P.days.length>1?`<button class="ghost sm danger" data-act=ddel data-d=${di}>Remove day</button>`:''}</div></section>`).join('')}
   ${P.days.length<7?'<button class=ghost data-act=dadd>+ Add a training day</button>':''}
   ${mobPlanCard()}
-  <section class=card><h3>Weekly sets per muscle ${refBtn('vol')}</h3><p class=mute>Compound lifts count half a set for the helper muscles. The green zone is 10–20 sets.</p>${volRows(planVol())}</section>
+  <section class=card><h3>Weekly sets per muscle ${refBtn('vol')}</h3>${volRows(planVol())}</section>
   <button class=ghost data-act=edit>Redo setup (goal, schedule, body)</button>`}
 
 function vProg(){const ss=S.sessions;
-  if(!ss.length)return`${muscleCard()}<section class="card hero"><h2>No workouts yet</h2><p class=mute>Finish your first workout to see your muscle map light up, plus records, strength charts and sets per muscle.</p></section>`;
+  if(!ss.length)return`${muscleCard()}<section class="card hero"><h2>No workouts yet</h2></section>`;
   const ids=[...new Set(ss.flatMap(s=>s.items.map(i=>i.id)))].filter(id=>X[id]);if(!ids.includes(selEx))selEx=ids[0];const st=stalled();
   return`${muscleCard()}<section class="card hero"><h2>Overview</h2><div class=tiles><div><b>${ss.length}</b><span>workouts</span></div><div><b>${ss.filter(s=>daysAgo(s.date)<28).length}</b><span>in the last 4 weeks</span></div><div><b>${fmtN(tonnage(ss.filter(s=>daysAgo(s.date)<7))/1000)}</b><span>tonnes in 7 days</span></div></div></section>
   <section class=card><h3>Strength by exercise</h3><select id=exsel aria-label="Exercise">${ids.map(id=>`<option value=${id} ${id===selEx?'selected':''}>${esc(X[id].n)}</option>`).join('')}</select>
   <p class=mute id=exinfo></p><div class=fig><svg id=ch1 role=img aria-label="Estimated 1RM per workout"></svg></div></section>
-  ${(()=>{const u=upgrades(),k=Object.keys(u);return k.length?`<section class=card><h3>Worth buying next</h3><p class=mute>These lifts have maxed out what you own. Until then, Kaizen keeps you progressing with reps and harder variations.</p>${k.map(n=>`<div class=upg><b>${esc(n)}</b><span>${u[n].map(esc).join(' · ')}</span></div>`).join('')}</section>`:''})()}
+  ${(()=>{const u=upgrades(),k=Object.keys(u);return k.length?`<section class=card><h3>Worth buying next</h3><p class=mute>You've maxed out these weights.</p>${k.map(n=>`<div class=upg><b>${esc(n)}</b><span>${u[n].map(esc).join(' · ')}</span></div>`).join('')}</section>`:''})()}
   ${st.length?`<section class=card><h3>Lifts to watch</h3><p class=mute>No estimated-strength gain over the last 3 sessions.</p><ul class=rules>${st.map(id=>`<li>${esc(X[id].n)}</li>`).join('')}</ul></section>`:''}
   <section class=card><h3>Sets per muscle, last 7 days</h3>${volRows(weekVol())}</section>
   <section class=card><h3>History</h3>${ss.slice(-20).reverse().map(s=>`<details class=hist><summary><b>${fmtD(s.date)}</b> · ${esc(s.name)} <span class=mute>· ${s.items.reduce((a,i)=>a+i.sets.length,0)} sets${s.dur?` · ${s.dur} min`:''}</span></summary>${s.items.map(i=>`<p><b>${esc(X[i.id]?X[i.id].n:i.id)}</b> ${esc(setTxt(i.sets))}</p>`).join('')}<button class="ghost sm danger" data-act=delsess data-id="${esc(s.id)}">Delete workout</button></details>`).join('')}</section>`}
@@ -806,18 +805,18 @@ function vFood(){const t=targets(),d=fdate,tot=dayTot(d),left=t.kcal-tot.kcal,li
   return`<section class="card meal"><div class=dayh><h3>${l}</h3><span class=mute>${fmtK(sum)} kcal</span></div>
   ${items.map(x=>`<div class=fi><div><b>${esc(x.n)}</b><small>${fmtK(x.kcal)} kcal · P ${fmtN(x.p)} · C ${fmtN(x.c)} · F ${fmtN(x.f)}</small></div><button class="ghost sm" data-act=fdel data-id="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('')}
   <div class=daytools><button class="ghost sm" data-act=fadd data-m=${k}>+ Add</button>${!items.length&&yi.length?`<button class="ghost sm" data-act=fcopy data-m=${k}>Same as yesterday</button>`:''}</div></section>`}).join('')}
-  <section class=card><h3>Your targets</h3><p class=mute>${t.custom?'You set these targets yourself.':t.src==='measured'?`Your maintenance is <b>${fmtK(t.tdee)} kcal</b>, measured from ${t.days} days of food logs and weigh-ins.`:`Your maintenance is about <b>${fmtK(t.tdee)} kcal</b>: ${fmtK(t.bmr)} kcal at rest (ten Haaf equation for active adults) × your daily activity, plus about ${fmtK(t.train)} kcal a day from your ${S.profile.days} workouts a week. After about 10 days of logging food and weighing in, Kaizen measures it from your own data.`} ${refBtn('tenhaaf')}${refBtn('met')}</p>
-  <p class=mute>Goal: ${GOAL[S.profile.goal].toLowerCase()} → ${fmtK(t.kcal)} kcal, ${t.pro} g protein ${refBtn('pro')}${refBtn(S.profile.goal==='cut'?'cut':'bulk')}${wk.length?` · last ${wk.length} logged days averaged ${fmtK(mean(wk))} kcal`:''}</p>
+  <section class=card><h3>Your targets</h3><p class=mute>${t.custom?'Custom targets':`Maintenance <b>${fmtK(t.tdee)} kcal</b>${t.src==='measured'?' · measured':' · estimated'}`}</p>
+  <p class=mute>${GOAL[S.profile.goal]}: ${fmtK(t.kcal)} kcal · ${t.pro} g protein${wk.length?` · ${wk.length}-day avg ${fmtK(mean(wk))}`:''}</p>
   <div class=daytools><button class="ghost sm" data-act=tgedit>Set my own targets</button>${S.targets?'<button class="ghost sm" data-act=tgauto>Use automatic targets</button>':''}</div></section>
   <section class=card><h3>Weigh-ins</h3><form id=bwf class=inline><input name=kg inputmode=decimal placeholder="e.g. 78.4" aria-label="Weight in kg" required><input name=d type=date value="${today()}" aria-label="Date"><button class=btn type=submit>Add</button></form>
   <p class=tipline>${esc(trend().msg)}</p><div class=fig><svg id=ch2 role=img aria-label="Body weight and 7-day average"></svg></div>
   <ul class=bwl>${(S.bw||[]).slice(-6).reverse().map(b=>`<li><span>${fmtD(b.d)}</span><b>${fmtN(b.kg)} kg</b><button class="ghost sm" data-act=delbw data-d="${esc(b.d)}" aria-label="Delete weigh-in">✕</button></li>`).join('')}</ul></section>`}
 
 const QS=['How should I warm up before squats?','My bench press is stuck. What should I change?','What should I eat today to hit my protein?','Is creatine worth it?'];
-function vCoach(){return`<section class="card hero"><h2>Coach</h2><p class=mute>Your coach and nutritionist, running fully on this device with an open AI model. Nothing is sent to any AI service. It's a small model, so treat answers as guidance. The coach sees your profile, program, recent workouts and today's food. For pain or injury, see a doctor or physiotherapist.</p></section>
+function vCoach(){return`
   <section class="card chat" id=chat>${chat.length?chat.map(m=>`<div class="msg ${m.role}">${esc(m.content||'…')}</div>`).join(''):`<div class=chips>${QS.map(q=>`<button class=chip data-act=ask data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}</section>
   <form id=askf class=inline><textarea name=q rows=2 placeholder="Type your question…" aria-label="Question"></textarea><button class=btn type=submit ${busy?'disabled':''}>Send</button></form>
-  <p class=mute id=coachnote>${S.prefs.aiOn&&hasGPU()?'':esc(aiStatus())}</p>`}
+  <p class=mute id=coachnote>${S.prefs.aiOn&&hasGPU()?'':hasGPU()?'AI is off. Turn it on in Settings.':esc(aiStatus())}</p>`}
 
 function render(){if(ro){ro.disconnect();ro=null}const main=$('#main');
   if(!S&&!W)startWizard();
@@ -848,9 +847,27 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function modal(h){const m=$('#modal');m.innerHTML=`<div class=sheet role=dialog aria-modal=true>${h}</div>`;m.hidden=false}
 function closeM(){scanStop();if(rec){try{rec.abort()}catch(e){}rec=null}const m=$('#modal');m.hidden=true;m.innerHTML='';AF=null}
 function confirmM(title,text,act,yes){pend=act;modal(`<h3>${title}</h3><p class=mute>${text}</p><div class=stack2><button class="btn" data-act=yes>${yes}</button><button class=ghost data-act=close>Cancel</button></div>`)}
-function science(focus){modal(`<h3>The science behind Kaizen</h3><p class=mute>Each rule the app uses and the research behind it. Studies report averages, so your own logs fine-tune everything.</p>
+function science(focus){modal(`<h3>The science behind Kaizen</h3>
   <div class=sci>${RULES.map(([h,txt,rs])=>`<div><b>${h}</b><p>${txt}</p>${rs.map(k=>`<p class="cite ${k===focus?'hl':''}" id="ref-${k}"><span>${Object.keys(REFS).indexOf(k)+1}</span><a href="${REFS[k][1]}" target=_blank rel=noopener>${esc(REFS[k][0])}</a></p>`).join('')}</div>`).join('')}</div>
   <div class=stack2><button class=btn data-act=close>Close</button></div>`);if(focus){const el=document.getElementById('ref-'+focus);if(el)el.scrollIntoView({block:'center'})}}
+/* ---------- Help & sources (all explanations live here, so the rest of the UI stays short) ---------- */
+const HELP=[
+['Reps in reserve (RIR)','After each set, rate how many more reps you could have done. 0 = failure, 2 = two left. Your target is 1–2. Kaizen uses it to pick your next weight.'],
+['How weights go up','Hit the top of the rep range on every set and the weight goes up next time; otherwise add a rep. Weights always match what you own. When you max out your heaviest weight, Kaizen adds reps (up to 30), then a harder variation, then suggests what to buy.'],
+['Training blocks','Your exercises stay the same for 6 weeks so progress can be tracked. After each block Kaizen offers to swap isolation exercises for new variations. Main lifts stay.'],
+['Deloads','If several lifts stall for 3 sessions, Kaizen suggests a lighter week: half the sets, about 10% less weight. Optional.'],
+['Pain','Stop an exercise that hurts in a joint. Muscle burn is normal; joint pain is not. Add the area under Settings → Exercises to avoid. For pain that lasts, see a doctor or physiotherapist.'],
+['Muscle score','Out of 10. Up to 6 points from weekly hard sets over the last 2 weeks (target 10–20). Up to 4 points from your strength trend over 6 weeks. It measures training, not muscle size. Compound lifts count half a set for helper muscles.'],
+['Calories and protein','Maintenance = resting energy (ten Haaf equation) × daily activity + workouts. After about 10 days of logging food and weight, Kaizen measures your real maintenance from your data. Protein: 1.8 g/kg, or 2.2 g/kg when cutting.'],
+['Food search and barcodes','Typing searches basic foods (USDA). Products searches branded items, and Scan reads barcodes (Open Food Facts). Only the search words or barcode number are sent. Scanned products work offline. Products not found are remembered after you type their label once. Product data is added by volunteers, so check labels for foods you eat often.'],
+['Supplements','Creatine (3–5 g a day) and caffeine (3–6 mg/kg, about 60 min before training) have the strongest evidence. Ask a doctor or pharmacist before others, especially with medication or a health condition. Ticking whey also adds it to your food diary.'],
+['Mobility','Short guided routines. Each length is its own routine that covers the whole area. Pick rest days in Mobility and they appear on Today. Stretching improves range of motion but does little for soreness.'],
+['AI coach','Runs fully on this phone (WebLLM). Nothing is sent to any AI service. It needs WebGPU (iOS 26 on iPhone 15 Pro or newer). It\'s a small model, so treat answers as guidance.'],
+['Your data','Everything is stored on this phone. Kaizen takes an automatic snapshot every week (the last 6), but snapshots are deleted with the app, so save a backup file too. Optional Google Drive sync stores a copy in a hidden folder of your own Drive; Google asks you to reconnect about every hour. Kaizen has no server.'],
+['Data sources','Food: U.S. Department of Agriculture, FoodData Central SR Legacy (public domain). Products: Open Food Facts contributors (Open Database License). Barcode reading: barcode-detector / ZXing (MIT). On-device AI: WebLLM. Exercise animations and illustrations are original to Kaizen.'],
+['Disclaimer','Kaizen is not medical advice. Check with a doctor before starting a new training or diet plan, especially with a health condition.']];
+function helpSheet(){modal(`<h3>Help & sources</h3><div class=help>${HELP.map(([h,t])=>`<details><summary>${h}</summary><p>${esc(t)}</p></details>`).join('')}</div>
+  <div class=stack2><button class=ghost data-act=science>Research behind every rule</button><button class=btn data-act=close>Close</button></div>`)}
 function editEx(d,j){const x=S.program.days[d].ex[j],e=X[x.id],rs=[...new Set([30,45,60,75,90,120,150,180,240,300,x.rest])].sort((a,b)=>a-b);
   modal(`<h3>${esc(e.n)}</h3><p class=mute>${M[e.m]} · ${e.k==='c'?'compound':'isolation'}${e.custom?' · your exercise':''}</p>
   <form id=exf data-d=${d} data-j=${j}><div class=row3><label>Sets<input name=sets type=number inputmode=numeric min=1 max=10 value="${x.sets}" required></label><label>Min reps<input name=lo type=number inputmode=numeric min=1 max=100 value="${x.lo}" required></label><label>Max reps<input name=hi type=number inputmode=numeric min=1 max=100 value="${x.hi}" required></label></div>
@@ -886,17 +903,17 @@ function foodSheet(){const A=AF;if(A.tab!=='scan')scanStop();
   if(A.tab==='search'){if(A.pick){const f=A.pick;body=`<div class=pickd><b>${esc(f.n)}</b><p class=mute>${f.per100?`Per 100 g: ${f.kcal} kcal · P ${f.p} · C ${f.c} · F ${f.f}`:`Per serving: ${f.kcal} kcal · P ${f.p} · C ${f.c} · F ${f.f}`}</p>
     <label class=lbl>${f.per100?'Amount (g)':'Servings'}<input id=afamt inputmode=decimal value="${f.per100?(f.sv||100):1}"></label>${f.per100?`<div class=chips style="flex-wrap:wrap">${(f.por&&f.por.length?f.por:f.sv?[[f.svl||'1 serving',f.sv]]:[]).map(([l,g])=>`<button class=chip data-act=afsv data-g=${g}>${esc(l)} · ${fmtN(g)} g</button>`).join('')}<button class=chip data-act=afsv data-g=100>100 g</button></div>`:''}
     <p id=afprev class=tipline></p><div class=stack2><button class=btn data-act=afaddpick>Add</button><button class=ghost data-act=afback>Back to search</button></div></div>`}
-    else body=`<div class=srch><input id=afq type=search placeholder="Search any food…" aria-label="Search foods" value="${esc(A.q)}"><button class=btn data-act=offsearch ${A.offbusy?'disabled':''}>${A.offbusy?'Searching…':'Products'}</button></div><p class="mute sm" id=ainote>As you type: ${FDB&&FDB.f.length?FDB.f.length.toLocaleString('en-US'):'7,800'} basic foods (USDA). <b>Products</b> searches millions of branded and supermarket items (Open Food Facts). Or tap <b>Scan</b> for a barcode.</p>
-    ${A.offres?`<h4 class=srh>Products${A.offres.length?'':' · no match'}</h4><div class=pick>${A.offres.map((f,i)=>`<button class=ghost data-act=afpick data-k="o:${i}"><span>${esc(f.n)}<br><small>${fmtK(f.kcal)} kcal · P ${fmtN(f.p)} · C ${fmtN(f.c)} · F ${fmtN(f.f)} per 100 g</small></span></button>`).join('')||'<p class=mute>No products found. Try another word, the brand name, or Scan.</p>'}</div><h4 class=srh>Basic foods</h4>`:''}
+    else body=`<div class=srch><input id=afq type=search placeholder="Search any food…" aria-label="Search foods" value="${esc(A.q)}"><button class=btn data-act=offsearch ${A.offbusy?'disabled':''}>${A.offbusy?'Searching…':'Products'}</button></div><p class="mute sm" id=ainote></p>
+    ${A.offres?`<h4 class=srh>Products${A.offres.length?'':' · no match'}</h4><div class=pick>${A.offres.map((f,i)=>`<button class=ghost data-act=afpick data-k="o:${i}"><span>${esc(f.n)}<br><small>${fmtK(f.kcal)} kcal · P ${fmtN(f.p)} · C ${fmtN(f.c)} · F ${fmtN(f.f)} per 100 g</small></span></button>`).join('')||'<p class=mute>No products found.</p>'}</div><h4 class=srh>Basic foods</h4>`:''}
     <div class=pick id=aflist>${foodList(A.q)}</div>${hasGPU()&&S.prefs.aiOn?`<button class="ghost sm" data-act=aisearch ${A.busy?'disabled':''} style="margin-top:8px">${A.busy?'Asking…':'Not listed? Ask the on-device AI'}</button>`:''}
-    <p class="mute sm">Food data: U.S. Department of Agriculture, FoodData Central (SR Legacy), public domain. Product data: <a href="https://world.openfoodfacts.org" target=_blank rel=noopener>Open Food Facts</a> contributors, Open Database License.</p>`}
+    `}
   if(A.tab==='scan')body=`<div class=scanw><video id=scvid playsinline muted autoplay aria-label="Camera preview"></video><i class=scanbox></i></div><p class="mute sm" id=scnote>Starting the camera…</p>
     <form id=bcf class=srch><input name=bc inputmode=numeric pattern="[0-9]*" maxlength=14 placeholder="Or type the barcode number" aria-label="Barcode number"><button class=btn type=submit>Look up</button></form>
-    <p class="mute sm">Only the barcode number is sent to Open Food Facts. Nothing about you is shared. Products you've scanned before work offline.</p>`
-  if(A.tab==='quick')body=`<p class="mute sm" id=qanote>Type the numbers from the label (per serving).</p><form id=qaf><label class=lbl>Food name<input name=n maxlength=60 required placeholder="e.g. Protein bar" value="${esc((A.lbl||{}).n||'')}"></label><div class=row3><label>Calories<input name=kcal inputmode=decimal required value="${esc((A.lbl||{}).kcal??'')}"></label><label>Protein (g)<input name=p inputmode=decimal value="${esc((A.lbl||{}).p??'')}"></label><label>Carbs (g)<input name=c inputmode=decimal value="${esc((A.lbl||{}).c??'')}"></label></div><div class=row3><label>Fat (g)<input name=f inputmode=decimal value="${esc((A.lbl||{}).f??'')}"></label><label>Servings<input name=q inputmode=decimal value=1></label><span></span></div>
+    `
+  if(A.tab==='quick')body=`<p class="mute sm" id=qanote>Per serving.</p><form id=qaf><label class=lbl>Food name<input name=n maxlength=60 required placeholder="e.g. Protein bar" value="${esc((A.lbl||{}).n||'')}"></label><div class=row3><label>Calories<input name=kcal inputmode=decimal required value="${esc((A.lbl||{}).kcal??'')}"></label><label>Protein (g)<input name=p inputmode=decimal value="${esc((A.lbl||{}).p??'')}"></label><label>Carbs (g)<input name=c inputmode=decimal value="${esc((A.lbl||{}).c??'')}"></label></div><div class=row3><label>Fat (g)<input name=f inputmode=decimal value="${esc((A.lbl||{}).f??'')}"></label><label>Servings<input name=q inputmode=decimal value=1></label><span></span></div>
     <label class=chkline><input type=checkbox name=keep checked><span>Save to My foods for next time</span></label><div class=stack2><button class=btn type=submit>Add</button></div></form>`;
-  if(A.tab==='ai')body=`<p class=mute>Describe what you ate, with amounts if you know them. The on-device AI makes a rough estimate, and you check it before adding.</p><div class=micw><textarea id=aiq rows=3 placeholder="e.g. 2 eggs scrambled with a slice of toast and a coffee with milk">${esc(A.text||'')}</textarea><button type=button class="mic ${rec?'on':''}" data-act=mic aria-label="${rec?'Stop listening':'Speak instead of typing'}" aria-pressed=${rec?'true':'false'}><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>
-    <p class="mute sm" id=micnote>${rec?'Listening… say what you ate, then tap the mic to stop.':'Tap the mic and say what you ate. Your phone turns your speech into text, and only the text is kept.'}</p>
+  if(A.tab==='ai')body=`<div class=micw><textarea id=aiq rows=3 placeholder="e.g. 2 eggs scrambled with a slice of toast and a coffee with milk">${esc(A.text||'')}</textarea><button type=button class="mic ${rec?'on':''}" data-act=mic aria-label="${rec?'Stop listening':'Speak instead of typing'}" aria-pressed=${rec?'true':'false'}><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>
+    <p class="mute sm" id=micnote>${rec?'Listening… tap the mic to stop.':''}</p>
     <div class=stack2><button class=btn data-act=aiest ${A.busy?'disabled':''}>${A.busy?'Estimating…':'Estimate'}</button></div>
     ${A.ai?`<div class=ailist>${A.ai.map((x,i)=>`<label class=chkline><input type=checkbox data-ai=${i} checked><span><b>${esc(x.n)}</b>${x.g?` · ${fmtK(x.g)} g`:''}<br><small class=mute>${fmtK(x.kcal)} kcal · P ${fmtN(x.p)} · C ${fmtN(x.c)} · F ${fmtN(x.f)}</small></span></label>`).join('')}</div><div class=stack2><button class=btn data-act=aiadd>Add selected</button></div>`:''}<p class=mute id=ainote></p>`;
   modal(head+body+'<div class=stack2><button class=ghost data-act=close>Done</button></div>');if(A.tab==='search'&&A.pick)afPrev();if(A.tab==='scan')scanStart()}
@@ -905,9 +922,9 @@ function foodList(q){const ai=(AF&&AF.aires||[]).map((f,i)=>`<button class=ghost
   const mineH=mine.map(f=>`<button class=ghost data-act=afpick data-k="m:${esc(f.id)}"><span>${esc(f.n)} · <small>${fmtK(f.kcal)} kcal / serving · mine</small></span></button>`).join('');
   if(!FDB){loadFDB();return ai+mineH+'<p class=mute>Loading food database…</p>'}
   if(FDB.err||!FDB.f.length){const bi=FOODS.map((f,i)=>({f,i})).filter(o=>!q||o.f[0].toLowerCase().includes(q));return ai+mineH+bi.map(o=>`<button class=ghost data-act=afpick data-k="b:${o.i}"><span>${esc(o.f[0])} · <small>${o.f[1]} kcal / 100 g</small></span></button>`).join('')||'<p class=mute>No match. Try Quick add.</p>'}
-  if(q.length<2)return ai+mineH+`<p class=mute>Type to search ${FDB.f.length.toLocaleString('en-US')} foods, e.g. "chicken breast roasted", "oats", "greek yogurt".</p>`;
+  if(q.length<2)return ai+mineH+`<p class=mute>Type a food, or tap Products for brands.</p>`;
   const hits=usdaSearch(q);
-  return ai+mineH+hits.map(i=>{const x=FDB.f[i];return`<button class=ghost data-act=afpick data-k="u:${i}"><span>${esc(x.n)}<br><small>${fmtK(x.kcal)} kcal · P ${fmtN(x.p)} · C ${fmtN(x.c)} · F ${fmtN(x.f)} per 100 g</small></span></button>`}).join('')||'<p class=mute>No basic food matches. Tap Products for branded items, or try fewer words.</p>'}
+  return ai+mineH+hits.map(i=>{const x=FDB.f[i];return`<button class=ghost data-act=afpick data-k="u:${i}"><span>${esc(x.n)}<br><small>${fmtK(x.kcal)} kcal · P ${fmtN(x.p)} · C ${fmtN(x.c)} · F ${fmtN(x.f)} per 100 g</small></span></button>`}).join('')||'<p class=mute>No match.</p>'}
 /* ---------- Open Food Facts: branded products + barcode scanning (only the barcode or search words are sent) ---------- */
 const OFF='https://world.openfoodfacts.org',OFF_F='code,product_name,product_name_en,brands,nutriments,serving_quantity,serving_size',OFF_LIB='https://cdn.jsdelivr.net/npm/barcode-detector@3/dist/es/ponyfill.min.js';
 let offLast=0,SC=null;
@@ -928,25 +945,25 @@ function offCache(it){S.offc=S.offc||{};S.offc[it.bc]={...it,t:Date.now()};const
 async function offLookup(code){code=String(code||'').replace(/\D/g,'');if(code.length<6){toast('Check the barcode number.');return}
   const mine=S.foods.find(f=>f.bc===code);if(mine){scanStop();AF.tab='search';AF.pick={...mine,per100:false};foodSheet();return}
   const c=S.offc&&S.offc[code];if(c){scanStop();AF.tab='search';AF.pick={...c};foodSheet();return}
-  if(!navigator.onLine){scanNote('No internet. Add it with Quick add instead.');return}
+  if(!navigator.onLine){scanNote('No internet.');return}
   scanNote('Looking it up…');
   try{const j=await offGet(`${OFF}/api/v2/product/${code}.json?fields=${OFF_F}&app_name=Kaizen`);if(!AF)return;const it=j&&j.status===1?offItem({...j.product,code}):null;
     if(it){scanStop();offCache(it);AF.tab='search';AF.pick=it;foodSheet();return}
-    scanStop();AF.bc=code;AF.tab='quick';AF.lbl={n:''};foodSheet();const n=$('#qanote');if(n)n.textContent=`Barcode ${code} isn't in Open Food Facts yet${j&&j.status===1?' with full nutrition':''}. Type the label once and Kaizen remembers it for your next scan.`}
-  catch(e){scanNote("Couldn't reach Open Food Facts. Try again, or use Quick add.")}}
+    scanStop();AF.bc=code;AF.tab='quick';AF.lbl={n:''};foodSheet();const n=$('#qanote');if(n)n.textContent='Not found. Enter it once and it will be remembered.'}
+  catch(e){scanNote("No connection. Try again.")}}
 function scanNote(t){const e=$('#scnote');if(e)e.textContent=t}
 function scanStop(){if(!SC)return;SC.on=false;clearTimeout(SC.t);try{SC.stream&&SC.stream.getTracks().forEach(t=>t.stop())}catch(e){}SC=null}
-async function scanStart(){scanStop();const v=$('#scvid');if(!v)return;if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){scanNote('Camera not available here. Type the number below.');return}
+async function scanStart(){scanStop();const v=$('#scvid');if(!v)return;if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){scanNote('No camera. Type the number below.');return}
   const me=SC={on:true,t:null,stream:null,seen:{}};
   try{me.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
-  catch(e){if(SC===me)SC=null;scanNote('Camera permission was not given. Allow it in Settings → Safari → Camera, or type the number below.');return}
+  catch(e){if(SC===me)SC=null;scanNote('Camera blocked. Type the number below.');return}
   if(SC!==me||!me.on){me.stream.getTracks().forEach(t=>t.stop());return}
   v.srcObject=me.stream;v.setAttribute('playsinline','');v.muted=true;try{await v.play()}catch(e){}
   let D=null;const F=['ean_13','ean_8','upc_a','upc_e'];
   try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('ean_13'))D=new BarcodeDetector({formats:F});
     else{scanNote('Starting the scanner…');const m=await import(OFF_LIB);D=new m.BarcodeDetector({formats:F})}}
-  catch(e){scanNote("The scanner couldn't load (it needs internet the first time). Type the number below.");return}
-  if(SC!==me)return;scanNote('Point the camera at the barcode.');
+  catch(e){scanNote("Scanner needs internet the first time.");return}
+  if(SC!==me)return;scanNote('');
   const tick=async()=>{if(SC!==me||!me.on)return;try{if(v.readyState>=2){const r=await D.detect(v);const code=r&&r[0]&&String(r[0].rawValue||'').replace(/\D/g,'');
         if(code&&code.length>=8){me.seen[code]=(me.seen[code]||0)+1;if(me.seen[code]>=2){me.on=false;try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}offLookup(code);return}}}}catch(e){}
     me.t=setTimeout(tick,180)};tick()}
@@ -956,16 +973,16 @@ function fixProgram(){let sw=0,rm=0;const have=S.profile.eq;S.program.days.forEa
   const alt=pool(e.m,e.k,have).find(a=>!used.has(a.id))||pool(e.m,null,have).find(a=>!used.has(a.id));if(!alt){rm++;return null}used.add(alt.id);sw++;return{...slot(alt,S.profile,(S.profile.prio||[]).includes(alt.m)),sets:x.sets}}).filter(Boolean)});return{sw,rm}}
 let AV=null;
 function avoidSheet(){if(!AV)AV={sel:new Set(S.prefs.excl),q:''};const q=AV.q.toLowerCase(),have=new Set(S.profile.eq);
-  modal(`<h3>Exercises to avoid</h3><p class=mute>Kaizen never puts these in your program, swaps or suggestions, and replaces them with a safe alternative. For pain that lasts, see a physiotherapist.</p>
+  modal(`<h3>Exercises to avoid</h3>
   <p class=lbl style="margin-top:6px">Quick presets</p><div class=chips style="flex-wrap:wrap">${Object.entries(AVOID).map(([k,[l,ids]])=>`<button class="chip ${ids.every(i=>AV.sel.has(i))?'on':''}" data-act=avpre data-k=${k}>${l}</button>`).join('')}</div>
   <input id=avq type=search placeholder="Search exercises…" aria-label="Search exercises" value="${esc(AV.q)}" style="margin-top:8px">
   <div id=avlist>${avList()}</div>
   <div class=stack2><button class=btn data-act=avsave>Save (${AV.sel.size} avoided)</button><button class=ghost data-act=avclose>Cancel</button></div>`)}
 function avList(){const q=AV.q.toLowerCase(),have=new Set(S.profile.eq);return Object.entries(M).map(([m,l])=>{const list=EX.filter(e=>e.m===m&&e.req.every(t=>have.has(t))&&(!q||e.n.toLowerCase().includes(q)));if(!list.length)return'';
   return`<p class=lbl>${l}</p>${list.map(e=>`<label class=chkline style="margin-top:4px;min-height:40px"><input type=checkbox data-av=${e.id} ${AV.sel.has(e.id)?'checked':''}><span>${esc(e.n)}</span></label>`).join('')}`}).join('')||'<p class=mute>No match.</p>'}
-function equipSheet(){modal(`<h3>My equipment</h3><p class=mute>Your workouts only use what's ticked here. When you change it, Kaizen swaps any exercise you can no longer do.</p><div id=eqroot>${invUI(S.profile.inv)}</div><div class=stack2><button class=btn data-act=eqsave>Save equipment</button><button class=ghost data-act=close>Cancel</button></div>`)}
+function equipSheet(){modal(`<h3>My equipment</h3><div id=eqroot>${invUI(S.profile.inv)}</div><div class=stack2><button class=btn data-act=eqsave>Save equipment</button><button class=ghost data-act=close>Cancel</button></div>`)}
 function settings(){modal(`<h3>Settings</h3><p class=mute id=cloudline>${cloudText()}</p><div class=stack2>
-<button class=btn data-act=equip>My equipment</button><button class=ghost data-act=avoid>Exercises to avoid${S.prefs.excl.length?` (${S.prefs.excl.length})`:''}</button><button class=ghost data-act=edit>Redo setup (goal, schedule, body)</button><button class=ghost data-act=science>The science behind Kaizen</button>
+<button class=btn data-act=equip>My equipment</button><button class=ghost data-act=avoid>Exercises to avoid${S.prefs.excl.length?` (${S.prefs.excl.length})`:''}</button><button class=ghost data-act=edit>Redo setup (goal, schedule, body)</button><button class=ghost data-act=help>Help & sources</button>
 <h4>Training</h4>
 <label class=lbl>Target reps in reserve, compound lifts<select id=rirc>${[0,1,2,3].map(v=>`<option value=${v} ${+S.prefs.rirC===v?'selected':''}>${v}</option>`).join('')}</select></label>
 <label class=lbl>Target reps in reserve, isolation lifts<select id=riri>${[0,1,2,3].map(v=>`<option value=${v} ${+S.prefs.rirI===v?'selected':''}>${v}</option>`).join('')}</select></label>
@@ -974,7 +991,7 @@ function settings(){modal(`<h3>Settings</h3><p class=mute id=cloudline>${cloudTe
 ${hasGPU()?`<label class=lbl>Model<select id=llmsel>${LLMS.map(([id,l])=>`<option value="${id}" ${(S.prefs.llm||LLMS[0][0])===id?'selected':''}>${l}</option>`).join('')}</select></label>
 <button class=ghost data-act=aion>${S.prefs.aiOn?(llm?'Loaded':'Load now'):'Download and turn on'}</button>${S.prefs.aiOn?'<button class="ghost danger" data-act=aioff>Turn off</button>':''}`:''}
 ${gSection()}
-<h4>Backup</h4><p class=mute style="margin:0">${S.lastExport?`Last backup: ${fmtD(ymd(new Date(S.lastExport)))}.`:'No backup saved yet.'} Kaizen also keeps automatic snapshots on this phone every week (the last ${SNAP_KEEP}). Snapshots protect against mistakes, but not against deleting the app, so save a backup file too.</p>
+<h4>Backup</h4><p class=mute style="margin:0">${S.lastExport?`Last backup: ${fmtD(ymd(new Date(S.lastExport)))}`:'No backup yet'}</p>
 <label class=lbl>Remind me to back up<select id=bkev>${[[7,'Every week'],[14,'Every 2 weeks'],[30,'Every month'],[0,'Never']].map(([v,l])=>`<option value=${v} ${+S.prefs.backupEvery===v?'selected':''}>${l}</option>`).join('')}</select></label>
 <button class=ghost data-act=snaps>Restore a snapshot</button>
 <button class=ghost data-act=dl>Download backup file</button><button class=ghost data-act=copy>Copy data</button>
@@ -992,10 +1009,10 @@ const LLMS=[['Llama-3.2-1B-Instruct-q4f16_1-MLC','Standard · Llama 3.2 1B (~0.7
 const WEBLLM_URL='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm';
 let llm=null,llmLoading=null,llmMsg='';
 const hasGPU=()=>'gpu' in navigator;
-function aiStatus(){if(!hasGPU())return"This device or browser can't run on-device AI. It needs WebGPU: iOS 26 or later on an iPhone 15 Pro or newer, or a recent desktop Chrome, Edge or Safari.";
-  if(llm)return`On-device AI is on (${(LLMS.find(m=>m[0]===S.prefs.llm)||LLMS[0])[1].split(' · ')[1]}). Runs fully on this device; works offline.`;
+function aiStatus(){if(!hasGPU())return'Not supported on this device.';
+  if(llm)return`On · ${(LLMS.find(m=>m[0]===S.prefs.llm)||LLMS[0])[1].split(' · ')[1]}`;
   if(llmLoading)return llmMsg||'Loading…';
-  return S.prefs.aiOn?'On-device AI is set up; it loads the first time you use it.':'Off. Downloading the model is a one-time step; after that it works offline and nothing leaves your phone.'}
+  return S.prefs.aiOn?'On':'Off'}
 function setAiMsg(t){llmMsg=t;const el=$('#aistat');if(el)el.textContent=t;const c=$('#coachnote');if(c&&tab==='coach')c.textContent=t;const n=$('#ainote');if(n&&AF)n.textContent=t}
 async function ensureLLM(){if(llm)return llm;if(!hasGPU())throw{code:'nogpu'};if(!S.prefs.aiOn)throw{code:'off'};
   if(!llmLoading)llmLoading=(async()=>{const web=await import(WEBLLM_URL);
@@ -1025,7 +1042,7 @@ async function aiSearch(){const q=(($('#afq')||{}).value||'').trim();if(!AF||q.l
   AF.busy=true;foodSheet();
   try{const v=await aiJSON(`List up to 5 foods matching "${q.slice(0,60)}" with typical nutrition per 100 g (USDA-style values). JSON: {"foods":[{"name":"...","kcal":0,"protein":0,"carbs":0,"fat":0,"serving_g":0,"serving_label":"..."}]}`);
     if(!AF)return;AF.aires=(v&&Array.isArray(v.foods)?v.foods:[]).slice(0,6).map(f=>({n:String(f.name||q).slice(0,60),kcal:Math.max(0,+f.kcal||0),p:Math.max(0,+f.protein||0),c:Math.max(0,+f.carbs||0),f:Math.max(0,+f.fat||0),sv:+f.serving_g>0?Math.round(+f.serving_g):null,svl:String(f.serving_label||'1 serving').slice(0,30)})).filter(f=>f.kcal>0&&f.kcal<950);
-    AF.busy=false;foodSheet();const n=$('#ainote');if(n)n.textContent=AF.aires.length?'On-device AI estimates: rough values, so check them against a label when you can.':'No results. Try another name or Quick add.'}
+    AF.busy=false;foodSheet();const n=$('#ainote');if(n)n.textContent=AF.aires.length?'Rough AI estimates.':'No results. Try another name or Quick add.'}
   catch(e){if(!AF)return;AF.busy=false;foodSheet();const n=$('#ainote');if(n)n.textContent=aiErr(e)}}
 async function aiEstimate(){const t=($('#aiq')||{}).value||'';AF.text=t;if(!t.trim()||AF.busy)return;
   if(!hasGPU()||!S.prefs.aiOn){const n=$('#ainote');if(n)n.textContent=aiErr({code:hasGPU()?'off':'nogpu'});return}
@@ -1311,19 +1328,19 @@ function mobDone(d){return(S.mob||[]).filter(x=>x.date===d)}
 function mobPlanned(d){const p=S.prefs.mob||{};return!!(p.on&&(p.days||[]).includes((pd(d).getDay()+6)%7))}
 function mobCard(compact){const p=S.prefs.mob||{min:10,focus:'full'},done=mobDone(today()),f=p.focus||'full',mn=p.min||10;
   return`<section class="card mobc"><div class=dayh><h3>${compact?'Mobility':'Rest-day mobility'}</h3>${done.length?`<span class=okpill>Done today</span>`:`<span class=mute>~${mn} min</span>`}</div>
-  <p class=mute>${compact?'A short routine on rest days helps range of motion.':'Today is a rest day in your plan. A short routine keeps you moving.'}</p>
+  
   <div class=chips style="flex-wrap:wrap">${Object.entries(MOBF).map(([k,[l]])=>`<button class="chip ${k===f?'on':''}" data-act=mobf data-f=${k}>${l}</button>`).join('')}</div>
   <div class=seg3>${[5,10,15].map(m=>`<button class="${m===mn?'on':''}" data-act=mobm data-m=${m}>${m} min</button>`).join('')}</div>
   <button class=big data-act=mobgo data-f=${f} data-m=${mn}><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8 5.5v13l10.5-6.5z"/></svg>Start ${mn}-minute routine</button>
   <button class="ghost sm" data-act=mobprev data-f=${f} data-m=${mn} style="margin-top:8px">See the moves</button></section>`}
 function mobPlanCard(){const p=S.prefs.mob||{};const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  return`<section class=card><div class=dayh><h3>Mobility</h3><button class="ghost sm" data-act=science data-r=rom>Why</button></div>
-  <p class=mute>Short guided routines with animated moves. Pick your rest days and Kaizen puts a routine on Today for those days. You can also start one any time.</p>
+  return`<section class=card><div class=dayh><h3>Mobility</h3></div>
+  
   <label class=chkline><input type=checkbox id=mobon ${p.on?'checked':''}><span>Suggest mobility on my rest days</span></label>
   <div class=opts style="margin-top:8px">${D.map((d,i)=>`<label class=opt><input type=checkbox data-mobday=${i} ${(p.days||[]).includes(i)?'checked':''}><span>${d}</span></label>`).join('')}</div>
   <div class=pv>${Object.entries(MOBF).map(([k,[l,,cov]])=>`<div class=mobrow><div><b>${l}</b><span>${cov}</span></div><div class=daytools style="margin-top:6px">${[5,10,15].map(m=>`<button class="ghost sm" data-act=mobgo data-f=${k} data-m=${m}>${m} min</button>`).join('')}</div></div>`).join('')}</div></section>`}
 function mobPreview(f,m){const st=mobSteps(f,m),seen=[];st.forEach(s=>{if(!seen.includes(s.id))seen.push(s.id)});
-  modal(`<h3>${MOBF[f][0]} · ${m} min</h3><p class=mute>${seen.length} moves, about ${Math.round(mobLen(st)/60)} minutes, covering ${MOBF[f][2].toLowerCase()}.</p>
+  modal(`<h3>${MOBF[f][0]} · ${m} min</h3><p class=mute>${seen.length} moves · ${Math.round(mobLen(st)/60)} min</p>
   <div class=dsum>${seen.map(id=>`<div class=mobli><svg class=fig data-ex=${id} viewBox="0 -26 200 198">${figSVG(id,0)}</svg><div><b>${esc(MOBX[id][0])}</b><span>${(()=>{const x=st.find(q=>q.id===id);return MOBX[id][2]?`${x.d} s each side`:`${x.d} s`})()}</span></div></div>`).join('')}</div>
   <div class=stack2><button class=btn data-act=mobgo data-f=${f} data-m=${m}>Start</button><button class=ghost data-act=close>Close</button></div>`);figStart()}
 /* guided player */
@@ -1361,7 +1378,7 @@ function rotatePlan(){const ch=[];S.program.days.forEach(d=>{const used=new Set(
   const NOROT=['kbws','kbhalo','towel','sissy','spanish'],fam=q=>q.req[0]||'bw',all=pool(e.m,'i',S.profile.eq),idx=all.findIndex(a=>a.id===e.id),order=[];for(let j=1;j<=all.length;j++){const c=all[(idx+j)%all.length];if(c.id!==e.id&&!used.has(c.id)&&!NOROT.includes(c.id))order.push(c)}const alt=order.find(c=>fam(c)===fam(e))||order[0]||null;
   if(!alt)return x;used.add(alt.id);ch.push([e.n,alt.n]);const sl=slot(alt,S.profile,(S.profile.prio||[]).includes(alt.m));return{...sl,sets:x.sets,rest:x.rest}})});return ch}
 function blockBanner(){const b=blockInfo();if(!b.due)return'';
-  return`<section class=banner><b>Block ${b.n} complete</b><p class=mute>Six weeks done. Research supports changing some exercises every few weeks while keeping your main lifts. Kaizen can swap your isolation exercises for new variations of the same muscles. Your compound lifts stay, so you keep building on them.</p><div class=daytools><button class=btn data-act=blkrot>Refresh accessories</button><button class="ghost sm" data-act=blkkeep>Keep my exercises</button></div></section>`}
+  return`<section class=banner><b>Block ${b.n} complete</b><p class=mute>Swap accessories for new variations? Main lifts stay.</p><div class=daytools><button class=btn data-act=blkrot>Refresh accessories</button><button class="ghost sm" data-act=blkkeep>Keep my exercises</button></div></section>`}
 
 /* ---------- supplements: your saved list, ticked off each day ---------- */
 const WHEN={morning:'Morning',pre:'Pre-workout',post:'Post-workout',evening:'Evening',any:'Any time'};
@@ -1384,15 +1401,15 @@ function suppRows(d,compact){const tk=suppTaken(d),order=['morning','pre','post'
   return list.map(sp=>`<button class="srow ${tk.has(sp.id)?'on':''}" data-act=stick data-id="${esc(sp.id)}" data-d=${d} aria-pressed=${tk.has(sp.id)?'true':'false'}><i class=sbox>${tk.has(sp.id)?'✓':''}</i><span><b>${esc(sp.n)}</b><small>${esc(sp.dose)}${compact?'':` · ${WHEN[sp.when]||'Any time'}`}${sp.food?` · ${fmtK(sp.kcal)} kcal`:''}</small></span>${compact?'':`<em data-act=sedit data-id="${esc(sp.id)}" role=button tabindex=0 aria-label="Edit ${esc(sp.n)}">Edit</em>`}</button>`).join('')}
 function vSupps(){const d=fdate,tk=suppTaken(d),n=S.supps.length,days=[...Array(7)].map((_,i)=>addDays(today(),i-6));
   const head=`<section class="card hero"><div class=datenav><button class="ghost sm" data-act=fday data-n=-1 aria-label="Previous day">‹</button><b>${d===today()?'Today':d===addDays(today(),-1)?'Yesterday':fmtD(d)}</b><button class="ghost sm" data-act=fday data-n=1 aria-label="Next day" ${d>=today()?'disabled':''}>›</button></div>`;
-  if(!n)return head+`<h2 style="font-size:26px;margin-top:14px">Your supplements</h2><p class=mute>Add the supplements you take once. Each day you just tick them off, and Kaizen remembers your list.</p><button class=big data-act=sadd>+ Add supplements</button></section>`;
+  if(!n)return head+`<h2 style="font-size:26px;margin-top:14px">Your supplements</h2><button class=big data-act=sadd>+ Add supplements</button></section>`;
   return head+`<div class=sprog><b>${[...tk].filter(i=>S.supps.some(x=>x.id===i)).length}<small>/${n}</small></b><span>taken${d===today()?' today':''}</span></div><div class=slist>${suppRows(d)}</div>
   <button class="ghost" data-act=sadd style="width:100%;margin-top:10px">+ Add supplement</button></section>
   <section class=card><h3>Last 7 days</h3><div class=sgrid style="grid-template-columns:minmax(0,1fr) repeat(7,24px)"><span></span>${days.map(x=>`<span class=sgh>${DL[(pd(x).getDay()+6)%7]}</span>`).join('')}
   ${S.supps.map(sp=>`<span class=sgn>${esc(sp.n)}</span>${days.map(x=>`<i class="sgd ${suppTaken(x).has(sp.id)?'on':''}" title="${fmtD(x)}"></i>`).join('')}`).join('')}</div></section>
-  <section class=card><h3>What the research says</h3><p class=mute>Creatine and caffeine have the strongest evidence for training ${refBtn('creat')}${refBtn('caf')}. Most other supplements are for general health, so ask your doctor or pharmacist before starting one, especially with medication or a health condition.</p></section>`}
+  `}
 function suppSheet(id){const sp=id?S.supps.find(x=>x.id===id):null,have=new Set(S.supps.map(x=>x.k).filter(Boolean)),w=latestBW()||S.profile.w;
   modal(`<h3>${sp?'Edit supplement':'Add supplements'}</h3>
-  ${sp?'':`<p class=lbl style="margin-top:6px">Common choices</p><div class=pick>${SUPP_PRE.map(x=>`<button class=ghost data-act=spre data-k=${x.k} ${have.has(x.k)?'disabled':''}><span><b>${esc(x.n)}</b> · <small>${esc(x.k==='caffeine'?`3 mg/kg ≈ ${Math.round(3*w)} mg`:x.dose)}${have.has(x.k)?' · added':''}</small><br><small>${esc(x.note)}</small></span></button>`).join('')}</div><p class=lbl>Or your own</p>`}
+  ${sp?'':`<p class=lbl style="margin-top:6px">Common choices</p><div class=pick>${SUPP_PRE.map(x=>`<button class=ghost data-act=spre data-k=${x.k} ${have.has(x.k)?'disabled':''}><span><b>${esc(x.n)}</b> · <small>${esc(x.k==='caffeine'?`3 mg/kg ≈ ${Math.round(3*w)} mg`:x.dose)}${have.has(x.k)?' · added':''}</small></span></button>`).join('')}</div><p class=lbl>Or your own</p>`}
   <form id=sform data-id="${esc(id||'')}"><label class=lbl>Name<input name=n maxlength=50 required value="${esc(sp?sp.n:'')}" placeholder="e.g. Iron"></label>
   <div class=two style="margin-top:0"><label class=lbl>Dose<input name=dose maxlength=30 value="${esc(sp?sp.dose:'')}" placeholder="e.g. 1 tablet"></label><label class=lbl>When<select name=when>${Object.entries(WHEN).map(([k,v])=>`<option value=${k} ${(sp?sp.when:'any')===k?'selected':''}>${v}</option>`).join('')}</select></label></div>
   <label class=chkline><input type=checkbox name=food ${sp&&sp.food?'checked':''}><span>Has calories (adds to my food diary when ticked)</span></label>
@@ -1425,15 +1442,16 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   const b=ev.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='sedit'){suppSheet(b.dataset.id);return}const a=b.dataset.act,i=+b.dataset.i,row=b.closest('.set');
   switch(a){
   case'settings':settings();break;
+  case'help':helpSheet();break;
   case'gin':gSignIn();break;
   case'gsync':gSync(true);break;
   case'gkeepl':closeM();gBusy=true;try{await gPush();gState='ok';toast('This phone\'s version is now in your Drive.')}catch(e){gState=e.auth?'expired':'err'}gBusy=false;gUI();break;
   case'gkeepr':closeM();if(gR){await gPull(gR);gR=null;gState='ok';toast('Loaded your Google Drive data.')}break;
-  case'goff':modal(`<h3>Disconnect Google</h3><p class=mute>Your data stays on this phone. You can also delete the copy in your Google Drive.</p><div class=stack2><button class=btn data-act=goff1>Disconnect</button>${gLive()?'<button class="ghost danger" data-act=goff2>Delete from Drive and disconnect</button>':''}<button class=ghost data-act=close>Cancel</button></div>`);break;
+  case'goff':modal(`<h3>Disconnect Google</h3><p class=mute>Your data stays on this phone.</p><div class=stack2><button class=btn data-act=goff1>Disconnect</button>${gLive()?'<button class="ghost danger" data-act=goff2>Delete from Drive and disconnect</button>':''}<button class=ghost data-act=close>Cancel</button></div>`);break;
   case'goff2':try{const f=await gFind();if(f)await gApi(`${GAPI}/drive/v3/files/${f.id}`,{method:'DELETE'})}catch(e){toast("Couldn't delete from Drive. Try again later.");break}
   case'goff1':{const t=G.tok;if(t)fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST'}).catch(()=>{});G={};gSave();gState='idle';closeM();render();toast(a==='goff2'?'Deleted from Drive and disconnected.':'Disconnected from Google.');break}
   case'blkrot':{const ch=rotatePlan();S.block={start:today(),n:(S.block?S.block.n:1)+1};save();render();
-    modal(`<h3>Block ${S.block.n} ready</h3><p class=mute>${ch.length?'These accessories changed. Your main lifts and their progress stay the same.':'No alternatives were available with your equipment, so your exercises stay the same.'}</p>${ch.length?`<div class=dsum>${ch.map(([a,b2])=>`<div><span>${esc(a)}</span><b>→ ${esc(b2)}</b></div>`).join('')}</div>`:''}<div class=stack2><button class=btn data-act=close>Got it</button></div>`);break}
+    modal(`<h3>Block ${S.block.n} ready</h3><p class=mute>${ch.length?'':'No alternatives for your equipment.'}</p>${ch.length?`<div class=dsum>${ch.map(([a,b2])=>`<div><span>${esc(a)}</span><b>→ ${esc(b2)}</b></div>`).join('')}</div>`:''}<div class=stack2><button class=btn data-act=close>Got it</button></div>`);break}
   case'blkkeep':S.block={start:today(),n:(S.block?S.block.n:1)+1};save();render();toast('New block started with the same exercises.');break;
   case'ntab':ntab=b.dataset.t;render();break;
   case'stick':if(ev.target.closest('[data-act=sedit]'))break;suppToggle(b.dataset.id,b.dataset.d);render();break;
@@ -1452,7 +1470,7 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   case'mpclose':mpStop();break;
   case'how':howSheet(b.dataset.id);break;
   case'bsnooze':S.backupSnooze=Date.now()+864e5;save();render();break;
-  case'snaps':{const l=await snapList();modal(`<h3>Automatic snapshots</h3><p class=mute>Saved automatically each week, on this phone only. Restoring replaces your current data, and Kaizen takes a fresh snapshot first so you can undo.</p><div class=dsum>${l.length?l.map(x=>`<div><b>${new Date(x.ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b><span>${x.n} workout${x.n===1?'':'s'}</span><button class="ghost sm" data-act=snapres data-ts=${x.ts} style="margin-top:8px">Restore this</button></div>`).join(''):'<div><span>No snapshots yet. The first one is taken a few seconds after you open the app.</span></div>'}</div><div class=stack2><button class=ghost data-act=close>Close</button></div>`);break}
+  case'snaps':{const l=await snapList();modal(`<h3>Automatic snapshots</h3><div class=dsum>${l.length?l.map(x=>`<div><b>${new Date(x.ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b><span>${x.n} workout${x.n===1?'':'s'}</span><button class="ghost sm" data-act=snapres data-ts=${x.ts} style="margin-top:8px">Restore this</button></div>`).join(''):'<div><span>No snapshots yet.</span></div>'}</div><div class=stack2><button class=ghost data-act=close>Close</button></div>`);break}
   case'snapres':{const x=(await snapList()).find(y=>y.ts===+b.dataset.ts);if(!x)return;importing=JSON.parse(x.data);await snapTake(true);confirmM('Restore this snapshot?',`Your data will go back to ${fmtD(ymd(new Date(x.ts)))} (${x.n} workout${x.n===1?'':'s'}). Your current data was just snapshotted, so you can undo this.`,'import','Restore');break}
   case'aion':S.prefs.aiOn=true;save();b.textContent='Loading…';ensureLLM().then(()=>{b.textContent='Loaded'}).catch(()=>{b.textContent='Try again'});break;
   case'aioff':S.prefs.aiOn=false;llm=null;llmLoading=null;save();settings();break;
@@ -1484,7 +1502,7 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   case'delset':S.active.items[i].sets.pop();save();render();break;
   case'swap':case'pswap':{let id;if(a==='swap'){swapCtx={mode:'a',i};id=S.active.items[i].id}else{swapCtx={mode:'p',d:+b.dataset.d,j:+b.dataset.j};id=S.program.days[swapCtx.d].ex[swapCtx.j].id}
     const e=X[id],list=pool(e.m,null,S.profile.eq).filter(x=>x.id!==id);
-    modal(`<h3>Alternatives for ${M[e.m].toLowerCase()}</h3><p class=mute>The swap also updates your program.</p><div class=pick>${list.map(x=>`<button class=ghost data-act=choose data-id=${x.id}>${esc(x.n)}</button>`).join('')||'<p class=mute>No other exercises for your equipment.</p>'}</div><div class=stack2><button class=ghost data-act=close>Cancel</button></div>`);break}
+    modal(`<h3>Alternatives for ${M[e.m].toLowerCase()}</h3><div class=pick>${list.map(x=>`<button class=ghost data-act=choose data-id=${x.id}>${esc(x.n)}</button>`).join('')||'<p class=mute>No other exercises for your equipment.</p>'}</div><div class=stack2><button class=ghost data-act=close>Cancel</button></div>`);break}
   case'choose':{const id=b.dataset.id;if(!X[id])return;
     if(swapCtx.mode==='a'){const it=S.active.items[swapCtx.i],old=it.id;it.id=id;it.adj=null;it.sug=suggest(it);it.sets.forEach(s=>{s.w=X[id].band?0:null;s.band=X[id].band?it.sug.band:undefined;s.ok=false});const px=(S.program.days[S.active.day]||{ex:[]}).ex.find(x=>x.id===old);if(px)px.id=id}
     else S.program.days[swapCtx.d].ex[swapCtx.j].id=id;closeM();save();render();break}
@@ -1502,7 +1520,7 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
     const prs=items.filter(it=>{const b0=best(it.id);return b0>0&&Math.max(...it.sets.map(e1))>b0}).map(it=>X[it.id].n);
     const ses={id:'w'+Date.now().toString(36),date:today(),day:A.day,name:A.name,dur:Math.round((Date.now()-A.start)/60000),items};
     S.sessions.push(ses);S.next=(A.day+1)%S.program.days.length;S.active=null;stopRest();save([monthOf(ses.date)]);render();scrollTo(0,0);
-    modal(`<h3>Nice work!</h3><p class=mute>${items.reduce((x,i)=>x+i.sets.length,0)} sets · ${ses.dur} min · ${fmtK(tonnage([ses]))} kg total volume</p>${prs.length?`<h4>New records</h4><ul class=rules>${prs.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}<p class=mute>Your next targets are updated from today's sets.</p><div class=stack2><button class=btn data-act=close>Done</button></div>`);break}
+    modal(`<h3>Nice work!</h3><p class=mute>${items.reduce((x,i)=>x+i.sets.length,0)} sets · ${ses.dur} min · ${fmtK(tonnage([ses]))} kg total volume</p>${prs.length?`<h4>New records</h4><ul class=rules>${prs.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}<div class=stack2><button class=btn data-act=close>Done</button></div>`);break}
   case'cancel':confirmM('Discard workout?',"This workout's sets won't be saved.",'cancel','Discard workout');break;
   case'delsess':confirmM('Delete workout?','It will be removed from your history.','del:'+b.dataset.id,'Delete');break;
   case'delbw':S.bw=S.bw.filter(x=>x.d!==b.dataset.d);save();render();break;
@@ -1521,7 +1539,7 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   case'aiadd':{const sel=[...document.querySelectorAll('[data-ai]')].filter(c=>c.checked).map(c=>AF.ai[+c.dataset.ai]);if(!sel.length)return;addFood(sel);closeM();render();toast(`Added ${sel.length} item${sel.length>1?'s':''}.`);break}
   case'fdel':{const l=S.food[fdate]||[];S.food[fdate]=l.filter(x=>x.id!==b.dataset.id);if(!S.food[fdate].length)delete S.food[fdate];save([fmonth(fdate)]);render();break}
   case'fcopy':{const m=b.dataset.m,y=(S.food[addDays(fdate,-1)]||[]).filter(x=>x.meal===m);addFood(y.map(x=>({...x,meal:m})));render();break}
-  case'tgedit':{const t=targets();modal(`<h3>Your own targets</h3><p class=mute>Overrides the automatic targets until you switch back.</p><form id=tgf><div class=row3><label>Calories<input name=kcal inputmode=numeric value="${t.kcal}"></label><label>Protein (g)<input name=pro inputmode=numeric value="${t.pro}"></label><label>Carbs (g)<input name=carb inputmode=numeric value="${t.carb}"></label></div><div class=row3><label>Fat (g)<input name=fat inputmode=numeric value="${t.fat}"></label><span></span><span></span></div><div class=stack2><button class=btn type=submit>Save</button><button type=button class=ghost data-act=close>Cancel</button></div></form>`);break}
+  case'tgedit':{const t=targets();modal(`<h3>Your own targets</h3><form id=tgf><div class=row3><label>Calories<input name=kcal inputmode=numeric value="${t.kcal}"></label><label>Protein (g)<input name=pro inputmode=numeric value="${t.pro}"></label><label>Carbs (g)<input name=carb inputmode=numeric value="${t.carb}"></label></div><div class=row3><label>Fat (g)<input name=fat inputmode=numeric value="${t.fat}"></label><span></span><span></span></div><div class=stack2><button class=btn type=submit>Save</button><button type=button class=ghost data-act=close>Cancel</button></div></form>`);break}
   case'tgauto':S.targets=null;save();render();break;
   case'reset':confirmM('Delete everything?',"Your profile, program, workouts, food logs and weigh-ins will be deleted here and from your account. This can't be undone.",'reset','Delete everything');break;
   case'yes':{const p=pend;pend=null;closeM();
