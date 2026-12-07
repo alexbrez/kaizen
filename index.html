@@ -149,6 +149,7 @@ details.hist{border-top:1px solid var(--line);padding:12px 0}details.hist summar
 .datenav{display:flex;align-items:center;justify-content:space-between;gap:8px}.datenav b{font:800 20px 'Plus Jakarta Sans',sans-serif}
 .fi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.fi b{font-weight:500}.fi small{display:block;color:var(--mute);font-size:13px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--chip);padding:4px;border-radius:16px;margin:14px 0}
+.ssb{font-style:normal;display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;background:rgb(37 99 255/.12);color:var(--acc);font-size:12px;font-weight:700;margin-right:4px}.warm{margin:4px 0 0;font-size:13px;color:var(--mute)}.progopts{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:10px}
 .srh{margin:14px 0 6px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .scanw{position:relative;margin:6px 0 10px;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:4/3}.scanw video{width:100%;height:100%;object-fit:cover;display:block}.scanw .scanbox{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:2px solid var(--acc2);border-radius:12px;box-shadow:0 0 0 999px rgb(0 0 0/.35)}
 .help details{border-bottom:1px solid var(--line,rgb(127 127 127/.18));padding:12px 2px}.help summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}.help summary::after{content:'+';color:var(--mute)}.help details[open] summary::after{content:'–'}.help p{margin:8px 0 0;color:var(--mute);font-size:14px;line-height:1.5}
@@ -320,6 +321,14 @@ cut:['Helms, Aragon & Fitschen (2014). Evidence-based recommendations for natura
 bulk:['Iraki, Fitschen, Espinar & Helms (2019). Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 7(7):154.','https://doi.org/10.3390/sports7070154'],
 tenhaaf:['ten Haaf & Weijs (2014). Resting energy expenditure prediction in recreational athletes of 18–35 years. PLoS One 9(10):e108460.','https://doi.org/10.1371/journal.pone.0108460'],
 rmrath:["O'Neill et al. (2023). Accuracy of resting metabolic rate prediction equations in athletes: a systematic review with meta-analysis. Sports Med 53(12).",'https://doi.org/10.1007/s40279-023-01896-z'],
+pel:['Pelland, Remmert, Robinson, Hinson & Zourdos (2026). The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med.','https://sportrxiv.org/index.php/server/preprint/view/460'],
+sess:['Remmert, Pelland, Robinson, Hinson & Zourdos (2025). Is there too much of a good thing? Meta-regressions of the effect of per-session volume on hypertrophy and strength. SportRxiv preprint.','https://sportrxiv.org/index.php/server/preprint/view/537'],
+prox:['Robinson et al. (2024). Exploring the dose–response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy: a series of meta-regressions. Sports Med.','https://doi.org/10.1007/s40279-024-02069-2'],
+long:['Maeo et al. (2023). Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position. Eur J Sport Sci 23(7).','https://doi.org/10.1080/17461391.2022.2100279'],
+calfl:['Kinoshita et al. (2023). Triceps surae muscle hypertrophy is greater after standing versus seated calf-raise training. Front Physiol 14:1272106.','https://doi.org/10.3389/fphys.2023.1272106'],
+order:['Nunes et al. (2021). What influence does resistance exercise order have on muscular strength gains and muscle hypertrophy? A systematic review and meta-analysis. Eur J Sport Sci 21(2).','https://doi.org/10.1080/17461391.2020.1733672'],
+ss:['Iversen, Norum, Schoenfeld & Fimland (2021). No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med 51(10).','https://doi.org/10.1007/s40279-021-01490-1'],
+ss2:['Weakley et al. (2025). Superset versus traditional resistance training prescriptions: a systematic review and meta-analysis. Sports Med.','https://doi.org/10.1007/s40279-025-02176-8'],
 vary:['Kassiano et al. (2022). Does varying resistance exercises promote superior muscle hypertrophy and strength gains? A systematic review. J Strength Cond Res 36(6).','https://doi.org/10.1519/JSC.0000000000004258'],
 creat:['Kreider et al. (2017). International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 14:18.','https://doi.org/10.1186/s12970-017-0173-z'],
 caf:['Guest et al. (2021). International Society of Sports Nutrition position stand: caffeine and exercise performance. J Int Soc Sports Nutr 18:1.','https://doi.org/10.1186/s12970-020-00383-4'],
@@ -338,6 +347,12 @@ const RULES=[
 ['Fat loss pace','Calories are set for a loss of about 0.75% of body weight per week, inside the 0.5–1% range that helps keep muscle.',['cut']],
 ['Muscle gain pace','Calories are set for a gain of about 0.25–0.5% of body weight per week, slower for advanced lifters, to limit fat gain.',['bulk']],
 ['Calories','Your resting energy comes from the ten Haaf equation. It was built from active adults and was the most precise equation in a meta-analysis of athletes, while older formulas tend to underestimate people who train. Kaizen then adds your daily activity and the energy your workouts burn, using MET values from the Compendium of Physical Activities. After about 10 days of food logs and weigh-ins, it measures your real maintenance from your own data.',['tenhaaf','rmrath','met']],
+['Weekly volume','Kaizen sets a weekly target per muscle (about 10, 14 or 18 sets for beginners, intermediates and advanced lifters on major muscles) and fills it with the time you have. Indirect work counts as half a set, the method that best predicted gains in the largest meta-regression. Growth keeps rising with more sets, with diminishing returns. Frequency matters little when weekly sets are equal, so any split works.',['pel','vol']],
+['Sets per session','No more than about 10 sets per muscle in one session. Beyond roughly 11, extra sets added little growth.',['sess']],
+['Exercise choice','Where your equipment allows, Kaizen prefers exercises that train a muscle at long lengths: overhead triceps extensions, seated leg curls, standing calf raises. They produced more growth than their short-length versions.',['long','calfl']],
+['Exercise order','Compound lifts come first. Strength improves most in the exercises done early in a session, while growth is similar in any order.',['order']],
+['Supersets','On shorter sessions, Kaizen pairs exercises for different muscles (e.g. press with row). You do one set of each, then rest. Sessions take about a third less time with similar volume and gains.',['ss','ss2']],
+['Effort','Growth improves as sets get closer to failure; strength depends more on load. Your targets are 1–2 reps in reserve.',['prox','fail']],
 ['Training blocks','Your program stays the same within each 6-week block, so the progressive overload engine can track and beat your numbers. At the end of a block, Kaizen offers to swap isolation exercises for new variations of the same muscles while your main compound lifts stay. A systematic review found that some planned variation helps growth across different parts of a muscle and strength, while constant random changes can hold you back.',['vary']],
 ['Supplements','Creatine (3–5 g a day) and caffeine (3–6 mg per kg, about an hour before training) have the strongest evidence for performance. Kaizen tracks any supplement you take, but only these two get performance claims.',['creat','caf']],
 ['Mobility','Stretching regularly for two weeks or more increases how far your joints can move. It does very little for muscle soreness, so Kaizen offers mobility for range of motion and feeling loose, not as a recovery fix.',['rom','doms']],
@@ -414,6 +429,7 @@ const T={
 FA:['Full body A',['quad.c.0','chest.c.0','back.c.0','ham.i.0','sh.i.0','tri.i.0','abs.i.0']],
 FB:['Full body B',['ham.c.0','sh.c.0','back.c.1','quad.c.1','chest.i.0','bi.i.0','calf.i.0']],
 FC:['Full body C',['quad.c.2','chest.c.1','back.c.2','glute.c.0','rear.i.0','bi.i.1','tri.i.1']],
+FD:['Full body D',['ham.c.1','chest.c.2','back.c.3','quad.i.0','sh.i.1','calf.i.1','abs.i.1']],
 UA:['Upper A',['chest.c.0','back.c.0','sh.c.0','back.c.1','sh.i.0','tri.i.0','bi.i.0']],
 LA:['Lower A',['quad.c.0','ham.c.0','quad.i.0','ham.i.0','calf.i.0','abs.i.0']],
 UB:['Upper B',['chest.c.1','back.c.2','chest.i.0','rear.i.0','sh.i.1','bi.i.1','tri.i.1']],
@@ -425,6 +441,20 @@ PSB:['Push B',['chest.c.2','sh.c.1','chest.i.0','sh.i.1','tri.i.2']],
 PLB:['Pull B',['back.c.2','back.c.3','rear.i.1','bi.i.2','abs.i.1']],
 LGB:['Legs B',['quad.c.1','glute.c.0','ham.i.1','quad.i.1','calf.i.1']]};
 const SPL={2:['FA','FB'],3:['FA','FB','FC'],4:['UA','LA','UB','LB'],5:['UA','LA','PSB','PLB','LGB'],6:['PSA','PLA','LGA','PSB','PLB','LGB']};
+// Split styles per weekly frequency. With weekly sets matched, split choice barely changes growth, so pick what fits your week.
+const SPLITS={2:{fb:['Full body',['FA','FB']]},3:{fb:['Full body',['FA','FB','FC']],ulf:['Upper / Lower / Full',['UA','LA','FC']]},
+  4:{ul:['Upper / Lower',['UA','LA','UB','LB']],fb:['Full body',['FA','FB','FC','FD']]},5:{ulppl:['Upper / Lower + Push / Pull / Legs',['UA','LA','PSB','PLB','LGB']],fb:['Full body',['FA','FB','FC','FD','FA']]},
+  6:{ppl:['Push / Pull / Legs',['PSA','PLA','LGA','PSB','PLB','LGB']],ul:['Upper / Lower',['UA','LA','UB','LB','UA','LA']]}};
+const splitOf=p=>{const o=SPLITS[p.days]||SPLITS[3],k=o[p.split]?p.split:Object.keys(o)[0];return[k,...o[k]]};
+// Weekly fractional-set targets (direct = 1, indirect = 0.5). Pelland et al. 2026; Remmert et al. 2025 (per session).
+const MAJOR=['chest','back','quad','ham','sh'];
+function volTarget(m,p){const lv={beg:0,int:1,adv:2}[p.exp]??1,str=p.goal==='str';
+  let t=MAJOR.includes(m)?(str?[10,12,14]:[10,14,18])[lv]:m==='calf'?(str?[4,6,6]:[6,8,10])[lv]:m==='abs'?[4,6,6][lv]:(str?[4,6,8]:[6,10,12])[lv];
+  if((p.prio||[]).includes(m))t+=MAJOR.includes(m)?4:3;return t}
+const SESS_CAP=10;
+// Prefer exercises that load the muscle at long lengths (Maeo 2023, Kinoshita 2023, Wolf 2023).
+const LONG={tri:['ohext','dbohext','kbohext','skull'],ham:['scurl','rdl','dbrdl'],calf:['scalf','dbcalf','kbcalf','slcalf'],bi:['inccurl'],chest:['dbfly','cfly','incdb','dbbench'],sh:['clatr'],back:['pulldown','pullup','capull','dbpull'],quad:['squat','hack','dbbss','bss','legext']};
+const lrank=(e)=>{const l=LONG[e.m]||[],i=l.indexOf(e.id);return i<0?99:i};
 const SEC={chest:{tri:.5,sh:.25},sh:{tri:.5},back:{bi:.5,rear:.5},quad:{glute:.5},ham:{glute:.5},glute:{ham:.25}};
 const OLDN={'Όλο το σώμα A':'Full body A','Όλο το σώμα B':'Full body B','Όλο το σώμα Γ':'Full body C','Πάνω σώμα A':'Upper A','Κάτω σώμα A':'Lower A','Πάνω σώμα B':'Upper B','Κάτω σώμα B':'Lower B','Ώθηση A':'Push A','Έλξη A':'Pull A','Πόδια A':'Legs A','Ώθηση B':'Push B','Έλξη B':'Pull B','Πόδια B':'Legs B'};
 function migrate(){if(S){const f=o=>{if(o&&OLDN[o.name])o.name=OLDN[o.name]};(S.program.days||[]).forEach(f);f(S.active);(S.sessions||[]).forEach(f);
@@ -437,25 +467,62 @@ function migrate(){if(S){const f=o=>{if(o&&OLDN[o.name])o.name=OLDN[o.name]};(S.
 const exclSet=()=>new Set((S&&S.prefs&&S.prefs.excl)||[]);
 function pool(m,k,have,withEx){const h=new Set(have||[]),x=withEx?new Set():exclSet();return EX.filter(e=>e.m===m&&(!k||e.k===k)&&!x.has(e.id)&&e.req.every(t=>h.has(t)))}
 const AVOID={wrist:['Sore wrists',['pushup','decpush','widepush','diamond','bdip','pike','kbws','kbhalo']],shoulder:['Sore shoulders',['ohp','dbsp','mshp','kbpress','bandohp','pike','bdip','dbfly','cfly','skull']],knee:['Sore knees',['sissy','bss','dbbss','kbbss','lunge','kbrl','legext','spanish','hack']],back:['Sore lower back',['bbrow','rdl','squat','kbswing','bandgm','dbrdl','kbrdl','hlr']]};
+// Supersets (agonist–antagonist / non-competing pairs): about a third less time with similar volume and gains (Iversen 2021, Weakley 2025, Burke 2025).
+const HEAVY_LOW=e=>e.k==='c'&&['quad','ham','glute'].includes(e.m),LOWER=['quad','ham','glute','calf'];
+const ANTA={chest:'back',back:'chest',bi:'tri',tri:'bi',sh:'rear',rear:'sh',quad:'ham',ham:'quad'};
+function pairScore(a,b){const ea=X[a.id],eb=X[b.id];if(!ea||!eb)return-1;const ca=new Set([ea.m,...Object.keys(SEC[ea.m]||{})]),cb=new Set([eb.m,...Object.keys(SEC[eb.m]||{})]);
+  if([...ca].some(m=>cb.has(m)))return-1;if(HEAVY_LOW(ea)&&HEAVY_LOW(eb))return-1;if((HEAVY_LOW(ea)&&LOWER.includes(eb.m))||(HEAVY_LOW(eb)&&LOWER.includes(ea.m)))return-1;
+  return ANTA[ea.m]===eb.m?3:(LOWER.includes(ea.m)!==LOWER.includes(eb.m)?2:1)}
+function makePairs(d){d.ex.forEach(x=>delete x.ss);let g=0;const L='ABCDEFGH';
+  d.ex.forEach((x,i)=>{if(x.ss)return;let best=-1,bs=0;d.ex.forEach((y,j)=>{if(j<=i||y.ss)return;const sc=pairScore(x,y)*10-(j-i);if(pairScore(x,y)>0&&sc>bs){bs=sc;best=j}});if(best>=0){x.ss=d.ex[best].ss=L[g++]}});
+  const out=[],seen=new Set();d.ex.forEach(x=>{if(seen.has(x))return;out.push(x);seen.add(x);if(x.ss){const y=d.ex.find(z=>z!==x&&z.ss===x.ss);if(y&&!seen.has(y)){out.push(y);seen.add(y)}}});d.ex=out}
 function gen(p){
-  const keys=SPL[p.days]||SPL[3],max={45:5,60:6,75:7,90:8}[p.len]||6,prio=p.prio||[];
+  const [style,,keys]=splitOf(p),prio=p.prio||[],len=+p.len||60,budget=len*60-300,lv={beg:0,int:1,adv:2}[p.exp]??1,maxSets=[3,4,5][lv];
   const present=new Set(keys.flatMap(k=>T[k][1].map(s=>s.split('.')[0])));const added={};
-  const days=keys.map((key,di)=>{const [name,slots]=T[key];
-    const list=slots.map(s=>{const [m,k,v]=s.split('.');return{m,k,v:+v,score:k==='c'?3:(m==='abs'||m==='calf'?1:2)}});
-    prio.forEach(m=>{if(!added[m]&&(list.some(x=>x.m===m)||(di===0&&!present.has(m)))){list.push({m,k:'i',v:1,score:2});added[m]=1}});
-    list.forEach(x=>{if(prio.includes(x.m))x.score+=5});
-    const keep=list.map((x,i)=>({x,i})).sort((a,b)=>b.x.score-a.x.score||a.i-b.i).slice(0,max).sort((a,b)=>a.i-b.i).map(o=>o.x);
-    const used=new Set();
-    const ex=keep.map(x=>{let pl=pool(x.m,x.k,p.eq);if(!pl.length)pl=pool(x.m,null,p.eq);if(!pl.length)return null;
-      let e=null;for(let j=0;j<pl.length;j++){const c=pl[(x.v+j)%pl.length];if(!used.has(c.id)){e=c;break}}if(!e)return null;used.add(e.id);
-      return slot(e,p,prio.includes(x.m))}).filter(Boolean);
-    return{name,ex}});
-  return{days,created:today()}}
+  // 1) exercises for every template slot (plus priority muscles), preferring long-length variations
+  const days=keys.map((key,di)=>{const [name,slots]=T[key];const list=slots.map(s=>{const [m,k,v]=s.split('.');return{m,k,v:+v}});
+    prio.forEach(m=>{if(!added[m]&&(list.some(x=>x.m===m)||(di===0&&!present.has(m)))){list.push({m,k:'i',v:1});added[m]=1}});
+    const used=new Set(),ex=[];
+    list.forEach(x=>{let pl=pool(x.m,x.k,p.eq);if(!pl.length)pl=pool(x.m,null,p.eq);if(!pl.length)return;pl=pl.slice().sort((a,b)=>lrank(a)-lrank(b));
+      let e=null;for(let j=0;j<pl.length;j++){const c=pl[(x.v+j)%pl.length];if(!used.has(c.id)){e=c;break}}if(!e)return;used.add(e.id);ex.push({...slot(e,p,prio.includes(e.m)),sets:2})});
+    return{name:keys.filter(k=>k===key).length>1&&keys.indexOf(key)!==di?name+' 2':name,ex}});
+  // helpers
+  const SS=p.ss!=null?!!p.ss:len<=60,work=x=>(X[x.id]||{}).k==='c'?50:40,secs=x=>work(x)+x.rest;
+  const dayT=d=>{let t=0;const done=new Set();d.ex.forEach(x=>{if(done.has(x))return;done.add(x);const y=SS&&x.ss?d.ex.find(z=>z!==x&&z.ss===x.ss):null;
+    if(y){done.add(y);const n=Math.max(x.sets,y.sets),m=Math.min(x.sets,y.sets);t+=m*(work(x)+work(y)+15+Math.max(x.rest,y.rest))+(n-m)*(x.sets>y.sets?secs(x):secs(y))+120}else t+=x.sets*secs(x)+60});return t};
+  const order=d=>{d.ex=d.ex.map((x,i)=>({x,i})).sort((a,b)=>{const ea=X[a.x.id],eb=X[b.x.id];return(eb.k==='c')-(ea.k==='c')||(prio.includes(eb.m))-(prio.includes(ea.m))||a.i-b.i}).map(o=>o.x);if(SS)makePairs(d);else d.ex.forEach(x=>delete x.ss)};
+  days.forEach(order);
+  const contrib=x=>{const e=X[x.id];const o={[e.m]:1};Object.entries(SEC[e.m]||{}).forEach(([m,f])=>o[m]=(o[m]||0)+f);return o};
+  const vol=()=>{const v={};days.forEach(d=>d.ex.forEach(x=>Object.entries(contrib(x)).forEach(([m,f])=>v[m]=(v[m]||0)+f*x.sets)));return v};
+  const dayM=(d,m)=>d.ex.reduce((a,x)=>a+(contrib(x)[m]||0)*x.sets,0);
+  const tg={};Object.keys(M).forEach(m=>tg[m]=volTarget(m,p));
+  // 2) fit the session length: drop the least needed isolation slots first
+  days.forEach(d=>{while(dayT(d)>budget&&d.ex.length>2){const v=vol();let worst=-1,ws=1e9;d.ex.forEach((x,i)=>{const e=X[x.id];const sc=(e.k==='c'?2:0)+(prio.includes(e.m)?3:0)+((tg[e.m]-(v[e.m]||0))/tg[e.m]);if(sc<ws){ws=sc;worst=i}});d.ex.splice(worst,1);order(d)}
+    d.ex.forEach(x=>{if(dayT(d)>budget&&x.sets>1&&lv===0)x.sets=2})});
+  // 3) add sets where the weekly target is furthest away, within time and per-session caps
+  const grow=()=>{for(let it=0;it<400;it++){const v=vol();let best=null,bs=0;
+      days.forEach(d=>{const t=dayT(d);d.ex.forEach(x=>{const e=X[x.id];if(x.sets>=maxSets||t+secs(x)>budget)return;const c=contrib(x);
+        if(Object.keys(c).some(m=>dayM(d,m)+c[m]>SESS_CAP))return;
+        const need=(tg[e.m]-(v[e.m]||0))/tg[e.m];if(need<=0)return;const sc=need+(e.k==='c'?.05:0)+(p.goal==='str'&&e.k==='c'?.3:0);if(sc>bs){bs=sc;best=x}})});
+      if(!best)break;best.sets++}};
+  grow();
+  // 4) a muscle still well short? add one isolation exercise on the day with the most spare time
+  for(let r=0;r<4;r++){const v=vol(),short=Object.keys(tg).filter(m=>(v[m]||0)<tg[m]*.75).sort((a,b)=>((v[a]||0)/tg[a])-((v[b]||0)/tg[b]));if(!short.length)break;let did=false;
+    for(const m of short){const pl=pool(m,'i',p.eq).concat(pool(m,'c',p.eq)).sort((a,b)=>lrank(a)-lrank(b));const dd=days.filter(d=>budget-dayT(d)>=3*(40+90)+60&&dayM(d,m)<SESS_CAP-2&&!d.ex.some(x=>X[x.id].m===m)).sort((a,b)=>dayT(a)-dayT(b))[0];
+      if(!dd||!pl.length)continue;const allUsed=new Set(days.flatMap(d=>d.ex.map(x=>x.id)));const e=pl.find(c=>!allUsed.has(c.id))||pl[0];if(dd.ex.some(x=>x.id===e.id))continue;dd.ex.push({...slot(e,p,prio.includes(m)),sets:2});order(dd);did=true;break}
+    if(!did)break;grow()}
+  // 5) order: compound lifts first (strength gains favour the first exercise), priority muscles earliest; pairs stay together
+  days.forEach(order);
+  return{days,created:today(),split:style,ss:SS,eng:2}}
 function slot(e,p,isPrio){const c=e.k==='c';
   const base=c?(p.exp==='adv'?4:3):(p.exp==='beg'?2:3);
   let r=e.m==='abs'?[10,20]:e.m==='calf'?[10,15]:p.goal==='str'?(c?[4,6]:[8,12]):(c?[6,10]:[10,15]);
   if(!e.inc&&e.m!=='abs')r=c?[8,15]:[12,20];
   return{id:e.id,sets:Math.min(5,base+(isPrio?1:0)),lo:r[0],hi:r[1],rest:c?(p.goal==='str'?180:120):90}}
+const SPLD_OF=p=>splitOf(p)[1];
+function sessSecs(list){const w=x=>(X[x.id]||{}).k==='c'?50:40;let t=300;const done=new Set();list.forEach(x=>{if(done.has(x)||!X[x.id])return;done.add(x);const y=ssPartner(list,x);
+  if(y){done.add(y);const m=Math.min(x.sets,y.sets),z=x.sets>y.sets?x:y;t+=m*(w(x)+w(y)+15+Math.max(x.rest,y.rest))+(Math.max(x.sets,y.sets)-m)*(w(z)+z.rest)+120}else t+=x.sets*(w(x)+x.rest)+60});return t}
+const ssPartner=(list,x)=>x&&x.ss?list.find(z=>z!==x&&z.ss===x.ss&&X[z.id]):null;
 
 /* ---------- storage: this device + your account ---------- */
 const LK='anodos-v1';
@@ -718,7 +785,7 @@ function vWiz(){const k=STEPS[W.i],p=W.p,n=STEPS.length;let q='',sub='',body='';
   if(k==='body'){q='About your body';sub='';body=`<div class=row3><label>Age<input data-w=age type=number inputmode=numeric min=14 max=90 value="${esc(p.age)}"></label><label>Height (cm)<input data-w=h type=number inputmode=numeric min=120 max=230 value="${esc(p.h)}"></label><label>Weight (kg)<input data-w=w inputmode=decimal value="${esc(p.w)}"></label></div>`}
   if(k==='exp'){q='How long have you lifted consistently?';sub='';body=big('exp','beg','Less than a year','Beginner',p.exp)+big('exp','int','1–3 years','Intermediate',p.exp)+big('exp','adv','More than 3 years','Advanced',p.exp)}
   if(k==='days'){q='How many days a week can you train?';sub='';body=[2,3,4,5,6].map(d=>big('days',d,d+' days',SPLD[d],p.days)).join('')}
-  if(k==='len'){q='How long is each workout?';body=[45,60,75,90].map(m=>big('len',m,m+' minutes',{45:'Up to 5 exercises',60:'Up to 6 exercises',75:'Up to 7 exercises',90:'Up to 8 exercises'}[m],p.len)).join('')}
+  if(k==='len'){q='How long is each workout?';body=[30,45,60,75,90].map(m=>big('len',m,m+' minutes','',p.len)).join('')}
   if(k==='eq'){q='Your equipment';sub='Add the exact weights you own.';body=`<div class=chips><button type=button class=chip data-act=preset data-p=gym>Full gym</button><button type=button class=chip data-act=preset data-p=none>Start from nothing</button></div>${invUI(p.inv)}`}
   if(k==='prio'){q='Any muscles to bring up?';sub='Optional, up to 2.';body=`<div class=opts style="margin-top:10px">${Object.entries(M).map(([v,l])=>opt('prio',v,l,p.prio,'checkbox')).join('')}</div>`}
   if(k==='act'){q='How active are you outside workouts?';sub='';body=Object.entries(ACT).map(([v,[t,d]])=>big('act',v,t,d,p.act)).join('')}
@@ -726,9 +793,9 @@ function vWiz(){const k=STEPS[W.i],p=W.p,n=STEPS.length;let q='',sub='',body='';
   return`<section class="card wiz"><div class=wbar><i style="width:${(W.i+1)/n*100}%"></i></div><p class=kick>Step ${W.i+1} of ${n}</p><h2>${q}</h2>${sub?`<p class=mute>${sub}</p>`:''}<div class=wbody>${body}</div>
   ${!S&&W.i===0&&gOn()?`<button class="ghost sm" data-act=gin style="margin-top:14px;width:100%">Already use Kaizen? Restore from Google Drive</button>`:''}<div class=wnav>${W.i>0?'<button class=ghost data-act=wback>Back</button>':S?'<button class=ghost data-act=wcancel>Cancel</button>':'<span></span>'}<button class=btn data-act=wnext>${k==='plan'?(S?'Save':'Start training'):'Continue'}</button></div></section>`}
 function planSummary(p){const P=gen(p),v=planVol(P),w=p.w,tdee=estTDEE(p,w),t=goalTargets(p,w,tdee),c=p.goal==='str'?'4–6':'6–10',i=p.goal==='str'?'8–12':'10–15';
-  const avg=Math.round(mean(['chest','back','quad','ham','sh'].map(m=>v[m]||0)));
+  const avg=Math.round(mean(MAJOR.map(m=>v[m]||0)));
   return`<p class=invline>${esc(invText(p.inv))}</p><ul class=why>
-  <li><b>${P.days.length} days</b> · ${esc(SPLD[p.days])} ${refBtn('freq')}</li>
+  <li><b>${P.days.length} days</b> · ${esc(SPLD_OF(p))} ${refBtn('freq')}</li>
   <li><b>~${avg} sets</b>/muscle/week ${refBtn('vol')}</li>
   <li><b>${c} reps</b> compound · <b>${i}</b> isolation ${refBtn('load')}</li>
   <li><b>1–2 reps</b> from failure ${refBtn('fail')}</li>
@@ -737,7 +804,7 @@ function planSummary(p){const P=gen(p),v=planVol(P),w=p.w,tdee=estTDEE(p,w),t=go
 
 function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.days.length,d=P.days[di],last=S.sessions[S.sessions.length-1],t=targets(),ft=dayTot(today());
   const mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));const wk=S.sessions.filter(s=>s.date>=ymd(mon)).length,st=deloadOn()?[]:stalled();
-  const ex=d.ex.filter(x=>X[x.id]),sets=ex.reduce((a,x)=>a+x.sets,0),mins=Math.round(ex.reduce((a,x)=>a+x.sets*(x.rest+45),0)/60/5)*5;
+  const ex=d.ex.filter(x=>X[x.id]),sets=ex.reduce((a,x)=>a+x.sets,0),mins=Math.round(sessSecs(ex)/60/5)*5;
   const banners=`${backupDue()?`<section class=banner><b>Time for your backup</b><p class=mute>Save a copy of your data.</p><div class=daytools><button class=btn data-act=dl>Back up now</button><button class="ghost sm" data-act=bsnooze>Tomorrow</button></div></section>`:''}${deloadOn()?`<section class=banner><b>Deload week</b><p class=mute>Half the sets at about 10% lighter, until ${fmtD(addDays(S.deload,7))}.</p><button class="ghost sm" data-act=deloadoff>End deload</button></section>`:st.length>=3?`<section class=banner><b>Recovery check</b><p class=mute>${st.length} lifts stalled. A lighter week may help.</p><button class="ghost sm" data-act=deload>Start a deload week</button></section>`:''}`;
   return`<section class="card hero today"><div class=th><p class=kick>Day ${di+1} of ${P.days.length}</p><span class=wkpill>${wk}/${S.profile.days} this week</span></div>
   <h2>${esc(d.name)}</h2>
@@ -745,7 +812,7 @@ function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.day
   <button class=big data-act=start><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8 5.5v13l10.5-6.5z"/></svg>Start workout</button>`:'<p class=mute>This day has no exercises yet. Add some in the Program tab.</p>'}
   <div class=tswitch><span>Switch day</span><div class=chips>${P.days.map((x,i)=>`<button class="chip ${i===di?'on':''}" data-act=pick data-i=${i}>${esc(x.name)}</button>`).join('')}</div></div>
   ${last?`<p class=tlast>Last workout · ${fmtD(last.date)} · ${esc(last.name)}</p>`:''}</section>
-  ${mobPlanned(today())&&!S.sessions.some(s=>s.date===today())?mobCard(0):''}${blockBanner()}${gBanner()}${banners}${calStrip()}
+  ${mobPlanned(today())&&!S.sessions.some(s=>s.date===today())?mobCard(0):''}${engBanner()}${blockBanner()}${gBanner()}${banners}${calStrip()}
   ${ex.length?`<section class=card><div class=dayh><h3>Today's plan</h3><span class=mute>${ex.length} exercises</span></div>
   <ol class=exlist>${ex.map(x=>{const e=X[x.id],s=suggest(x);return`<li><b>${esc(e.n)}</b><span>${x.sets} × ${s.r||x.lo} reps${s.w?` · ${fmtN(s.w)} kg`:''} · ${s.rir} RIR</span><button class="ghost sm howb" data-act=how data-id="${esc(x.id)}" aria-label="How to do ${esc(e.n)}"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8 5.5v13l10.5-6.5z"/></svg></button></li>`}).join('')}</ol></section>`:''}
   <section class=card><div class=dayh><h3>Today's food</h3><button class="ghost sm" data-tab2=food>Open diary</button></div>
@@ -753,11 +820,14 @@ function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.day
   ${S.supps.length?`<p class=lbl style="margin-top:12px">Supplements · ${[...suppTaken(today())].length}/${S.supps.length}</p><div class="slist compact">${suppRows(today(),1)}</div>`:''}</section>
   ${mobPlanned(today())&&!S.sessions.some(s=>s.date===today())?'':mobCard(1)}`}
 const elapsed=()=>S.active?mmss(Math.floor((Date.now()-S.active.start)/1000)):'';
+function warmTxt(it,ii){const A=S.active,e=X[it.id];if(!e||e.k!=='c'||!e.inc||A.deload)return'';const RG={chest:'push',sh:'push',tri:'push',back:'pull',bi:'pull',rear:'pull'},rg=m=>RG[m]||'low';if(A.items.slice(0,ii).some(o=>X[o.id]&&X[o.id].k==='c'&&rg(X[o.id].m)===rg(e.m)))return'';
+  const w=(it.adj&&it.adj.w)||(it.sug||{}).w;if(!w||w<15)return'';const Ls=loads(e),snap=v=>{if(Ls){const c=[...Ls].filter(l=>l<w).sort((a,b)=>Math.abs(a-v)-Math.abs(b-v))[0];return c}return Math.round(v/e.inc)*e.inc};
+  const a=snap(w*.5),b=snap(w*.75),ws=[[a,8],[b,4]].filter(([v],i,arr)=>v>0&&v<w&&(i===0||v!==arr[0][0]));return ws.length?`<p class=warm>Warm-up: ${ws.map(([v,r])=>`${fmtN(v)} kg × ${r}`).join(' · ')}</p>`:''}
 function vActive(){const A=S.active;
   return`<section class="card hero"><p class=kick>In progress · <span id=elapsed>${elapsed()}</span>${A.deload?' · deload':''}</p><h2>${esc(A.name)}</h2>
   </section>
   ${A.items.map((it,ii)=>{const e=X[it.id];if(!e)return'';const s=it.sug||{},lt=lastTxt(it.id),pw=(it.adj&&it.adj.w)||s.w;
-  return`<section class="card ex"><div class=exh><div><h3>${esc(e.n)}</h3><p class=mute>${M[e.m]} · ${it.sets.length} × ${s.r||it.lo} (range ${it.lo}–${it.hi}) · ${s.rir??tRIR(e)} RIR · rest ${mmss(it.rest)}</p></div><div class=exb><button class="ghost sm" data-act=how data-id="${esc(it.id)}">How to</button><button class="ghost sm" data-act=swap data-i=${ii}>Swap</button></div></div>
+  return`<section class="card ex"><div class=exh><div><h3>${esc(e.n)}</h3><p class=mute>${(()=>{const pr=ssPartner(A.items,it);return pr?`<b class=ssb>Superset ${it.ss}</b> with ${esc(X[pr.id].n)} · `:''})()}${M[e.m]} · ${it.sets.length} × ${s.r||it.lo} (${it.lo}–${it.hi}) · ${s.rir??tRIR(e)} RIR${ssPartner(A.items,it)?'':' · rest '+mmss(it.rest)}</p>${warmTxt(it,ii)}</div><div class=exb><button class="ghost sm" data-act=how data-id="${esc(it.id)}">How to</button><button class="ghost sm" data-act=swap data-i=${ii}>Swap</button></div></div>
   ${lt?`<p class=last>Last time ${esc(lt)}</p>`:''}${it.note?`<p class=last>Your note: ${esc(it.note)}</p>`:''}<p class=tip>${esc(it.adj?it.adj.msg:s.note||'')}</p>
   <div class="set hd"><span>Set</span><span>${e.band?'Band':'kg'}</span><span>Reps</span><span>RIR</span><span></span></div>
   ${it.sets.map((st,si)=>`<div class="set ${st.ok?'ok':''}" data-i=${ii} data-s=${si}><span class=n>${si+1}</span>
@@ -770,10 +840,12 @@ function vActive(){const A=S.active;
 
 function vPlan(){const P=S.program,p=S.profile;
   return`<section class="card hero"><p class=kick>${P.days.length} days/week · ${GOAL[p.goal]} · block ${blockInfo().n}, week ${blockInfo().wk} of ${BLOCK_WEEKS}</p><h2>Your program</h2><p class=invline><b>Equipment:</b> ${esc(invText(p.inv))} <button class="ghost sm" data-act=equip>Edit</button></p>
+  <div class=progopts><label class=lbl>Split<select id=psplit>${Object.entries(SPLITS[p.days]||{}).map(([k,[l]])=>`<option value=${k} ${splitOf(p)[0]===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+  <label class=lbl>Supersets<select id=pss><option value=1 ${P.ss?'selected':''}>On · faster</option><option value=0 ${P.ss?'':'selected'}>Off</option></select></label></div>
   
 </section>
   ${P.days.map((d,di)=>`<section class=card><div class=dayh><h3>${di+1}. ${esc(d.name)}</h3><button class="ghost sm" data-act=dren data-d=${di}>Rename</button></div>
-  <ol class=exlist>${d.ex.map((x,j)=>{const e=X[x.id];if(!e)return'';return`<li><b>${esc(e.n)}</b><span>${x.sets} × ${x.lo}–${x.hi} · ${M[e.m]} · rest ${mmss(x.rest)}${x.note?' · '+esc(x.note):''}</span><button class="ghost sm" data-act=pedit data-d=${di} data-j=${j}>Edit</button></li>`}).join('')}</ol>
+  <ol class=exlist>${d.ex.map((x,j)=>{const e=X[x.id];if(!e)return'';const pr=ssPartner(d.ex,x);return`<li><b>${pr?`<i class=ssb>${x.ss}${d.ex.filter(z=>z.ss===x.ss).indexOf(x)+1}</i> `:''}${esc(e.n)}</b><span>${x.sets} × ${x.lo}–${x.hi} · ${M[e.m]} · ${pr?'superset':'rest '+mmss(x.rest)}${x.note?' · '+esc(x.note):''}</span><button class="ghost sm" data-act=pedit data-d=${di} data-j=${j}>Edit</button></li>`}).join('')}</ol>
   ${d.ex.length?'':'<p class=mute>No exercises yet.</p>'}
   <div class=daytools><button class="ghost sm" data-act=padd data-d=${di}>+ Add exercise</button>${P.days.length>1?`<button class="ghost sm danger" data-act=ddel data-d=${di}>Remove day</button>`:''}</div></section>`).join('')}
   ${P.days.length<7?'<button class=ghost data-act=dadd>+ Add a training day</button>':''}
@@ -853,6 +925,9 @@ function science(focus){modal(`<h3>The science behind Kaizen</h3>
 /* ---------- Help & sources (all explanations live here, so the rest of the UI stays short) ---------- */
 const HELP=[
 ['Reps in reserve (RIR)','After each set, rate how many more reps you could have done. 0 = failure, 2 = two left. Your target is 1–2. Kaizen uses it to pick your next weight.'],
+['How your program is built','Each muscle gets a weekly set target for your level, filled within your session time. Indirect work counts as half a set, and no muscle gets more than about 10 sets in one session. Compound lifts come first. Where possible, exercises train muscles at long lengths. Change split or supersets in Program.'],
+['Supersets','Exercises marked A1/A2 are a pair. Do one set of A1, then straight to A2, then rest. Pairs never work the same muscle, so you save time without losing volume.'],
+['Warm-up','Before your first push, pull and leg lift, do the light warm-up sets shown (not counted).'],
 ['How weights go up','Hit the top of the rep range on every set and the weight goes up next time; otherwise add a rep. Weights always match what you own. When you max out your heaviest weight, Kaizen adds reps (up to 30), then a harder variation, then suggests what to buy.'],
 ['Training blocks','Your exercises stay the same for 6 weeks so progress can be tracked. After each block Kaizen offers to swap isolation exercises for new variations. Main lifts stay.'],
 ['Deloads','If several lifts stall for 3 sessions, Kaizen suggests a lighter week: half the sets, about 10% less weight. Optional.'],
@@ -1377,6 +1452,7 @@ function blockInfo(){if(!S.block)S.block={start:(S.sessions[0]&&S.sessions[0].da
 function rotatePlan(){const ch=[];S.program.days.forEach(d=>{const used=new Set(d.ex.map(x=>x.id));d.ex=d.ex.map(x=>{const e=X[x.id];if(!e||e.custom||e.k!=='i')return x;
   const NOROT=['kbws','kbhalo','towel','sissy','spanish'],fam=q=>q.req[0]||'bw',all=pool(e.m,'i',S.profile.eq),idx=all.findIndex(a=>a.id===e.id),order=[];for(let j=1;j<=all.length;j++){const c=all[(idx+j)%all.length];if(c.id!==e.id&&!used.has(c.id)&&!NOROT.includes(c.id))order.push(c)}const alt=order.find(c=>fam(c)===fam(e))||order[0]||null;
   if(!alt)return x;used.add(alt.id);ch.push([e.n,alt.n]);const sl=slot(alt,S.profile,(S.profile.prio||[]).includes(alt.m));return{...sl,sets:x.sets,rest:x.rest}})});return ch}
+function engBanner(){return S.program&&S.program.eng!==2&&!S.prefs.engAsk?`<section class=banner><b>Smarter program available</b><p class=mute>Volume tuned to your time, supersets, warm-ups.</p><div class=daytools><button class=btn data-act=rebuild>Update</button><button class="ghost sm" data-act=rebuildno>Not now</button></div></section>`:''}
 function blockBanner(){const b=blockInfo();if(!b.due)return'';
   return`<section class=banner><b>Block ${b.n} complete</b><p class=mute>Swap accessories for new variations? Main lifts stay.</p><div class=daytools><button class=btn data-act=blkrot>Refresh accessories</button><button class="ghost sm" data-act=blkkeep>Keep my exercises</button></div></section>`}
 
@@ -1417,7 +1493,7 @@ function suppSheet(id){const sp=id?S.supps.find(x=>x.id===id):null,have=new Set(
   <div class=stack2><button class=btn type=submit>${sp?'Save':'Add'}</button>${sp?`<button type=button class="ghost danger" data-act=sdel data-id="${esc(sp.id)}">Remove from my list</button>`:''}<button type=button class=ghost data-act=close>Done</button></div></form>`)}
 
 /* ---------- interactions ---------- */
-function startRest(sec){rest={end:Date.now()+sec*1000,buzz:0};$('#restbar').hidden=false;$('#restbar').classList.remove('done');document.body.classList.add('resting');$('#restl').textContent='rest';tickRest()}
+function startRest(sec,lbl){rest={end:Date.now()+sec*1000,buzz:0};$('#restbar').hidden=false;$('#restbar').classList.remove('done');document.body.classList.add('resting');$('#restl').textContent=lbl||'rest';tickRest()}
 function stopRest(){rest=null;$('#restbar').hidden=true;document.body.classList.remove('resting')}
 function tickRest(){if(!rest)return;const left=Math.ceil((rest.end-Date.now())/1000);
   if(left<=0){$('#restt').textContent='Go!';if(!rest.buzz){rest.buzz=1;$('#restbar').classList.add('done');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>{if(rest&&rest.buzz)stopRest()},5000)}}
@@ -1431,7 +1507,7 @@ function wizSync(){if(!W)return;const k=STEPS[W.i],f=$('#main');
 function wizNext(){wizSync();const k=STEPS[W.i],p=W.p;
   if(k==='body'&&(!(p.age>=14&&p.age<=90)||!(p.h>=120&&p.h<=230)||!(p.w>=30&&p.w<=300))){toast('Check your age, height and weight.');return}
   if(W.i<STEPS.length-1){W.i++;render();scrollTo(0,0);return}
-  const prof={sex:p.sex,age:+p.age,h:+p.h,w:+p.w,goal:p.goal,exp:p.exp,days:+p.days,len:+p.len,inv:p.inv||presetInv('none'),eq:tokens(p.inv),act:+p.act,prio:(p.prio||[]).slice(0,2)};
+  const prof={sex:p.sex,age:+p.age,h:+p.h,w:+p.w,goal:p.goal,exp:p.exp,days:+p.days,len:+p.len,inv:p.inv||presetInv('none'),eq:tokens(p.inv),act:+p.act,prio:(p.prio||[]).slice(0,2),split:p.split||null,ss:p.ss??null};
   if(S){S.profile=prof;if(W.rebuild){S.program=gen(prof);S.next=0;S.active=null;S.block={start:today(),n:1}}else fixProgram()}
   else{S={v:2,profile:prof,program:null,next:0,active:null,bw:[{d:today(),kg:prof.w}],sessions:[],custom:[],prefs:{autoRest:true,rirC:2,rirI:1,excl:[],backupEvery:7},food:{},foods:[],created:Date.now()};rebuildEx();S.program=gen(prof);migrate()}
   const reb=!W||W.rebuild;W=null;tab='today';save();render();scrollTo(0,0);toast(reb?'Your plan is ready.':'Profile saved.')}
@@ -1442,6 +1518,8 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   const b=ev.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='sedit'){suppSheet(b.dataset.id);return}const a=b.dataset.act,i=+b.dataset.i,row=b.closest('.set');
   switch(a){
   case'settings':settings();break;
+  case'rebuild':{if(b.dataset.k){const o=JSON.parse(b.dataset.k);if(o.split)S.profile.split=o.split;if(o.ss!=null)S.profile.ss=o.ss}S.program=gen(S.profile);S.next=0;S.block={start:today(),n:(S.block?S.block.n:0)+1};S.prefs.engAsk=1;closeM();save();render();toast('Program updated.');break}
+  case'rebuildno':S.prefs.engAsk=1;save();render();break;
   case'help':helpSheet();break;
   case'gin':gSignIn();break;
   case'gsync':gSync(true);break;
@@ -1494,10 +1572,10 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   case'deloadoff':S.deload=null;save();render();break;
   case'start':{const di=S.next%S.program.days.length,d=S.program.days[di],dl=deloadOn();if(!d.ex.length){toast('Add exercises to this day first.');return}
     S.active={day:di,name:d.name,start:Date.now(),deload:dl,items:d.ex.filter(x=>X[x.id]).map(x=>{const sug=suggest(x),e=X[x.id];if(dl){if(sug.w&&e.inc)sug.w=rnd(sug.w*.9,e.inc);sug.note='Deload: lighter weight, fewer sets, leave 3+ reps in reserve.'}
-      return{id:x.id,lo:x.lo,hi:x.hi,rest:x.rest,note:x.note||'',sug,sets:Array.from({length:dl?Math.max(1,Math.ceil(x.sets/2)):x.sets},()=>({w:e.band?0:null,band:e.band?sug.band:undefined,r:null,rir:sug.rir??2,ok:false}))}})};save();render();scrollTo(0,0);break}
+      return{id:x.id,lo:x.lo,hi:x.hi,rest:x.rest,ss:x.ss||null,note:x.note||'',sug,sets:Array.from({length:dl?Math.max(1,Math.ceil(x.sets/2)):x.sets},()=>({w:e.band?0:null,band:e.band?sug.band:undefined,r:null,rir:sug.rir??2,ok:false}))}})};save();render();scrollTo(0,0);break}
   case'tick':{const it=S.active.items[+row.dataset.i],si=+row.dataset.s,st=it.sets[si],s=it.sug||{};
     if(!st.ok){const pw=(it.adj&&it.adj.w)||s.w;if(st.w==null)st.w=pw!=null?pw:(X[it.id].inc?null:0);if(st.w==null){toast('Enter the weight first.');row.querySelector('[data-f=w]').focus();return}
-      if(st.r==null)st.r=s.r||it.lo;st.ok=true;autoreg(it,si);if(S.prefs.autoRest!==false)startRest(it.rest)}else st.ok=false;save();render();break}
+      if(st.r==null)st.r=s.r||it.lo;st.ok=true;autoreg(it,si);if(S.prefs.autoRest!==false){const pr=ssPartner(S.active.items,it);if(pr&&pr.sets[si]&&!pr.sets[si].ok){startRest(15,'Next: '+X[pr.id].n)}else startRest(pr?Math.max(it.rest,pr.rest):it.rest)}}else st.ok=false;save();render();break}
   case'addset':{const it=S.active.items[i],l=it.sets[it.sets.length-1];it.sets.push({w:l?l.w:null,r:null,rir:l?l.rir:2,ok:false});save();render();break}
   case'delset':S.active.items[i].sets.pop();save();render();break;
   case'swap':case'pswap':{let id;if(a==='swap'){swapCtx={mode:'a',i};id=S.active.items[i].id}else{swapCtx={mode:'p',d:+b.dataset.d,j:+b.dataset.j};id=S.program.days[swapCtx.d].ex[swapCtx.j].id}
@@ -1577,6 +1655,8 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.id==='afmeal'&&AF){AF.meal=t.value;return}
   if(t.id==='llmsel'){S.prefs.llm=t.value;llm=null;llmLoading=null;save();setAiMsg(aiStatus());return}
   if(t.id==='bkev'){S.prefs.backupEvery=+t.value;save();return}
+  if(t.id==='psplit'||t.id==='pss'){const np={...S.profile};if(t.id==='psplit')np.split=t.value;else np.ss=t.value==='1';
+    modal(`<h3>Rebuild program?</h3><p class=mute>History and progress stay.</p><div class=stack2><button class=btn data-act=rebuild data-k='${esc(JSON.stringify({split:np.split||null,ss:np.ss??null}))}'>Rebuild</button><button class=ghost data-act=close>Cancel</button></div>`);render();return}
   if(t.id==='mobon'){S.prefs.mob.on=t.checked;if(t.checked&&!S.prefs.mob.days.length){const used=S.profile.days;S.prefs.mob.days=used>=6?[6]:used>=5?[2,6]:used>=4?[2,5,6]:[1,3,5,6]}save();render();return}
   if(t.dataset.mobday!=null){const i=+t.dataset.mobday,ds=new Set(S.prefs.mob.days);t.checked?ds.add(i):ds.delete(i);S.prefs.mob.days=[...ds].sort();save();render();return}
   if(t.id==='autorest'){S.prefs.autoRest=t.checked;save()}

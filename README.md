@@ -163,6 +163,12 @@ Every rule Kaizen uses is linked to published research. In the app, tap any numb
 | Muscle gain 0.25–0.5% body weight/week | Iraki et al., *Sports* (2019) |
 | Resting energy for active adults | ten Haaf & Weijs, *PLoS One* (2014); O'Neill et al., *Sports Med* (2023) |
 | Workout energy (METs) | 2024 Adult Compendium of Physical Activities |
+| Weekly set targets per muscle, indirect sets count ½ | Pelland et al., *Sports Med* (2026) |
+| ≤ ~10 sets per muscle per session | Remmert et al., SportRxiv (2025) |
+| Prefer long-muscle-length exercises | Maeo et al., *Eur J Sport Sci* (2023); Kinoshita et al., *Front Physiol* (2023) |
+| Compound lifts first | Nunes et al., *Eur J Sport Sci* (2021) |
+| Supersets on short sessions | Iversen et al., *Sports Med* (2021); Weakley et al., *Sports Med* (2025) |
+| 1–2 reps in reserve | Robinson et al., *Sports Med* (2024) |
 | Keep main lifts; rotate accessories every ~6-week block | Kassiano et al., *J Strength Cond Res* (2022); Fonseca et al., *J Strength Cond Res* (2014) |
 | Creatine 3–5 g/day; caffeine 3–6 mg/kg ~60 min pre-training | Kreider et al., *J Int Soc Sports Nutr* (2017); Guest et al., *J Int Soc Sports Nutr* (2021) |
 | Stretching improves range of motion; little effect on soreness | Konrad et al., *J Sport Health Sci* (2024); Herbert et al., *Cochrane* (2011) |
