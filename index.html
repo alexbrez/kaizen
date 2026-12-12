@@ -153,6 +153,7 @@ details.hist{border-top:1px solid var(--line);padding:12px 0}details.hist summar
 .set .n.fail{color:var(--acc);font-weight:800}
 .wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 12px}.wd{position:relative}.wd input{position:absolute;opacity:0;width:1px;height:1px}.wd span{display:block;text-align:center;padding:10px 0;border-radius:12px;background:rgb(127 127 127/.12);font-weight:600;font-size:13px}.wd input:checked+span{background:var(--acc);color:#fff}.rchk{display:flex;gap:10px;align-items:center;margin:12px 0}.rchk input{width:20px;height:20px;accent-color:var(--acc);margin:0}
 .tstats .tmin{cursor:pointer}.tstats .tmin b{color:var(--acc)}.wsf h4{margin:16px 0 6px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rng{display:flex;align-items:center;gap:6px}.rng select{flex:1}.wdays .on{background:var(--acc);color:#fff}
+.mchips{display:flex;gap:8px;overflow-x:auto;margin:8px 0 2px;padding-bottom:2px;scrollbar-width:none}.mchips::-webkit-scrollbar{display:none}.mchip{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border-radius:14px;border:1px solid rgb(37 99 255/.25);background:rgb(37 99 255/.07);color:inherit;font:inherit;cursor:pointer;text-align:left}.mchip b{font-size:13px;color:var(--acc)}.mchip span{font-size:12px;color:var(--mute)}
 .srh{margin:14px 0 6px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .scanw{position:relative;margin:6px 0 10px;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:4/3}.scanw video{width:100%;height:100%;object-fit:cover;display:block}.scanw .scanbox{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:2px solid var(--acc2);border-radius:12px;box-shadow:0 0 0 999px rgb(0 0 0/.35)}
 .help details{border-bottom:1px solid var(--line,rgb(127 127 127/.18));padding:12px 2px}.help summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}.help summary::after{content:'+';color:var(--mute)}.help details[open] summary::after{content:'–'}.help p{margin:8px 0 0;color:var(--mute);font-size:14px;line-height:1.5}
@@ -717,7 +718,7 @@ function adaptive(){const ks=[];for(let i=1;i<=21;i++){const k=dayTot(addDays(to
 function targets(){const p=S.profile,w=latestBW()||p.w,bmr=bmrOf(p,w),est=estTDEE(p,w),a=adaptive(),tdee=a?a.tdee:est;
   let t={...goalTargets(p,w,tdee),tdee:Math.round(tdee/10)*10,bmr:Math.round(bmr),train:Math.round(trainKcal(p,w)),src:a?'measured':'estimated',days:a?a.days:0,w};
   if(S.targets)t={...t,kcal:+S.targets.kcal||t.kcal,pro:+S.targets.pro||t.pro,carb:+S.targets.carb||t.carb,fat:+S.targets.fat||t.fat,custom:true};return t}
-function trend(){const b=S.bw||[];if(b.length<2)return{msg:"Weigh in 3–4 times a week, in the morning. After 2 weeks you'll see your trend here."};
+function trend(){const b=S.bw||[];if(b.length<2)return{msg:"Trend appears after 2 weeks."};
   const D=pd(b[b.length-1].d),age=x=>Math.round((D-pd(x.d))/864e5),a=b.filter(x=>age(x)<7),z=b.filter(x=>age(x)>=7&&age(x)<14);
   if(!z.length)return{msg:'Two weeks of weigh-ins are needed for a reliable trend.'};
   const av=l=>mean(l.map(x=>x.kg)),r=(av(a)-av(z))/av(z)*100,g=S.profile.goal,rs=(r>0?'+':'')+fmtN(r)+'% per week',hi={beg:.5,int:.4,adv:.3}[S.profile.exp]||.5;
@@ -880,6 +881,16 @@ function vProg(){const ss=S.sessions;
 const pct=(a,b)=>b>0?Math.min(100,a/b*100):0;
 function mrow(l,a,b,u){return`<div class=mrow><span>${l}</span><div class=mtrack><i class="${a>b*1.05?'over':''}" style="width:${pct(a,b)}%"></i></div><b>${fmtK(a)} / ${fmtK(b)} ${u}</b></div>`}
 function ring(a,b){const C=2*Math.PI*54,f=Math.min(1,b>0?a/b:0);return`<svg viewBox="0 0 128 128" class=ring aria-hidden=true><circle cx=64 cy=64 r=54 class=rbg /><circle cx=64 cy=64 r=54 class="rfg ${a>b*1.05?'over':''}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}" transform="rotate(-90 64 64)" /></svg>`}
+/* ---------- Saved meals: log a whole meal in one tap ---------- */
+const mealK=m=>m.items.reduce((a,x)=>a+(+x.kcal||0),0);
+function mealChips(slot){const L=(S.meals||[]).slice().sort((a,b)=>(b.slot===slot)-(a.slot===slot)||(b.used||0)-(a.used||0));if(!L.length)return'';
+  return`<div class=mchips>${L.slice(0,3).map(m=>`<button class=mchip data-act=mlog data-id="${esc(m.id)}" data-m=${slot}><b>+ ${esc(m.n)}</b><span>${fmtK(mealK(m))} kcal</span></button>`).join('')}${L.length>3?`<button class=mchip data-act=mlist data-m=${slot}><b>All meals</b><span>${L.length}</span></button>`:''}</div>`}
+function mealSave(slot){const items=(S.food[fdate]||[]).filter(x=>x.meal===slot);if(!items.length)return;
+  modal(`<h3>Save meal</h3><form id=msf data-m=${slot}><label class=lbl>Name<input name=n maxlength=40 value="${esc('My '+MEALS[slot].toLowerCase())}" required></label>
+  <p class=mute>${items.length} foods · ${fmtK(items.reduce((a,x)=>a+(+x.kcal||0),0))} kcal</p><div class=stack2><button class=btn type=submit>Save</button><button class=ghost type=button data-act=close>Cancel</button></div></form>`)}
+function mealList(slot){const L=S.meals||[];
+  modal(`<h3>Saved meals</h3>${L.length?`<div class=pick>${L.map(m=>`<div class=fi><div><b>${esc(m.n)}</b><small>${m.items.length} foods · ${fmtK(mealK(m))} kcal · P ${fmtN(m.items.reduce((a,x)=>a+(+x.p||0),0))}</small></div><button class="ghost sm" data-act=mlog data-id="${esc(m.id)}" data-m=${slot}>Add</button><button class="ghost sm" data-act=mdel data-id="${esc(m.id)}" aria-label="Delete ${esc(m.n)}">✕</button></div>`).join('')}</div>`:'<p class=mute>No saved meals yet.</p>'}
+  <div class=stack2><button class=ghost data-act=close>Close</button></div>`)}
 function vFood(){const t=targets(),d=fdate,tot=dayTot(d),left=t.kcal-tot.kcal,list=S.food[d]||[],y=S.food[addDays(d,-1)]||[];
   const wk=[...Array(7)].map((_,i)=>dayTot(addDays(today(),-i-1)).kcal).filter(k=>k>=800);
   return`<section class="card hero"><div class=datenav><button class="ghost sm" data-act=fday data-n=-1 aria-label="Previous day">‹</button><b>${d===today()?'Today':d===addDays(today(),-1)?'Yesterday':fmtD(d)}</b><button class="ghost sm" data-act=fday data-n=1 aria-label="Next day" ${d>=today()?'disabled':''}>›</button></div>
@@ -889,7 +900,7 @@ function vFood(){const t=targets(),d=fdate,tot=dayTot(d),left=t.kcal-tot.kcal,li
   ${Object.entries(MEALS).map(([k,l])=>{const items=list.filter(x=>x.meal===k),sum=items.reduce((a,x)=>a+(+x.kcal||0),0),yi=y.filter(x=>x.meal===k);
   return`<section class="card meal"><div class=dayh><h3>${l}</h3><span class=mute>${fmtK(sum)} kcal</span></div>
   ${items.map(x=>`<div class=fi><div><b>${esc(x.n)}</b><small>${fmtK(x.kcal)} kcal · P ${fmtN(x.p)} · C ${fmtN(x.c)} · F ${fmtN(x.f)}</small></div><button class="ghost sm" data-act=fdel data-id="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('')}
-  <div class=daytools><button class="ghost sm" data-act=fadd data-m=${k}>+ Add</button>${!items.length&&yi.length?`<button class="ghost sm" data-act=fcopy data-m=${k}>Same as yesterday</button>`:''}</div></section>`}).join('')}
+  ${mealChips(k)}<div class=daytools><button class="ghost sm" data-act=fadd data-m=${k}>+ Add</button>${!items.length&&yi.length?`<button class="ghost sm" data-act=fcopy data-m=${k}>Same as yesterday</button>`:''}${items.length>1?`<button class="ghost sm" data-act=msave data-m=${k}>Save meal</button>`:''}</div></section>`}).join('')}
   <section class=card><h3>Your targets</h3><p class=mute>${t.custom?'Custom targets':`Maintenance <b>${fmtK(t.tdee)} kcal</b>${t.src==='measured'?' · measured':' · estimated'}`}</p>
   <p class=mute>${GOAL[S.profile.goal]}: ${fmtK(t.kcal)} kcal · ${t.pro} g protein${wk.length?` · ${wk.length}-day avg ${fmtK(mean(wk))}`:''}</p>
   <div class=daytools><button class="ghost sm" data-act=tgedit>Set my own targets</button>${S.targets?'<button class="ghost sm" data-act=tgauto>Use automatic targets</button>':''}</div></section>
@@ -992,6 +1003,8 @@ const HELP=[
 ['Pain','Stop an exercise that hurts in a joint. Muscle burn is normal; joint pain is not. Add the area under Settings → Exercises to avoid. For pain that lasts, see a doctor or physiotherapist.'],
 ['Muscle score','Out of 10. Up to 6 points from weekly hard sets over the last 2 weeks (target 10–20). Up to 4 points from your strength trend over 6 weeks. It measures training, not muscle size. Compound lifts count half a set for helper muscles.'],
 ['Calories and protein','Maintenance = resting energy (ten Haaf equation) × daily activity + workouts. After about 10 days of logging food and weight, Kaizen measures your real maintenance from your data. Protein: 1.8 g/kg, or 2.2 g/kg when cutting.'],
+['Saved meals','Log a meal, tap Save meal under it and give it a name. It then appears as a one-tap button in every meal. Saving again with the same name updates it. All meals lets you add or delete any saved meal.'],
+['Weigh-ins','Weigh in 3–4 times a week, in the morning after the bathroom. After 2 weeks you see your trend, and Kaizen uses it to measure your real maintenance calories.'],
 ['Food search and barcodes','Typing searches basic foods (USDA). Products searches branded items, and Scan reads barcodes (Open Food Facts). Only the search words or barcode number are sent. Scanned products work offline. Products not found are remembered after you type their label once. Product data is added by volunteers, so check labels for foods you eat often.'],
 ['Supplements','Creatine (3–5 g a day) and caffeine (3–6 mg/kg, about 60 min before training) have the strongest evidence. Ask a doctor or pharmacist before others, especially with medication or a health condition. Ticking whey also adds it to your food diary.'],
 ['Mobility','Short guided routines. Each length is its own routine that covers the whole area. Pick rest days in Mobility and they appear on Today. Stretching improves range of motion but does little for soreness.'],
@@ -1611,6 +1624,10 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   const b=ev.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='sedit'){suppSheet(b.dataset.id);return}const a=b.dataset.act,i=+b.dataset.i,row=b.closest('.set');
   switch(a){
   case'settings':settings();break;
+  case'msave':mealSave(b.dataset.m);break;
+  case'mlist':mealList(b.dataset.m);break;
+  case'mlog':{const m=(S.meals||[]).find(x=>x.id===b.dataset.id);if(!m)break;addFood(m.items.map(x=>({...x,meal:b.dataset.m})));m.used=(m.used||0)+1;save();closeM();render();toast(`Added ${m.n}.`);break}
+  case'mdel':{S.meals=(S.meals||[]).filter(x=>x.id!==b.dataset.id);save();render();mealList(b.dataset.m||'b');break}
   case'wset':wsetSheet();break;
   case'short':shortSheet();break;
   case'tmin':{const m=+b.dataset.m,d=S.program.days[S.next%S.program.days.length],full=Math.round(sessSecs(d.ex)/60/5)*5;S.todayMin=m>=full?null:{d:today(),m};save();closeM();render();break}
@@ -1774,6 +1791,8 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,fd
     addFood([{n:q===1?x.n:`${x.n} ×${fmtN(q)}`,kcal:x.kcal*q,p:x.p*q,c:x.c*q,f:x.f*q}]);closeM();render();toast('Added.')}
   if(f.id==='sform'){const n=String(fd.get('n')||'').trim().slice(0,50);if(!n)return;const id=f.dataset.id,o={n,dose:String(fd.get('dose')||'').trim().slice(0,30)||'1 serving',when:WHEN[fd.get('when')]?fd.get('when'):'any',food:fd.get('food')?1:0,kcal:num(fd.get('kcal'))||0,p:num(fd.get('p'))||0,c:num(fd.get('c'))||0,f:0};
     if(id){const sp=S.supps.find(x=>x.id===id);if(sp)Object.assign(sp,o)}else S.supps.push({id:'s'+Date.now().toString(36),...o});closeM();save();render();toast(id?'Saved.':'Added '+n+'.');return}
+  if(f.id==='msf'){const slot=f.dataset.m,items=(S.food[fdate]||[]).filter(x=>x.meal===slot).map(({n,kcal,p,c,f})=>({n,kcal,p,c,f})),name=String(fd.get('n')||'').trim().slice(0,40)||'My meal';
+    S.meals=S.meals||[];const ex=S.meals.find(m=>m.n.toLowerCase()===name.toLowerCase());if(ex){ex.items=items;ex.slot=slot}else S.meals.push({id:'m'+Date.now().toString(36),n:name,slot,items,used:0});save();closeM();render();toast(ex?'Meal updated.':'Meal saved.');return}
   if(f.id==='wsf'){wsetSave(fd);return}
   if(f.id==='remf'){const r={days:fd.getAll('d'),time:fd.get('t')||'18:00',bk:!!fd.get('bk')};if(!r.days.length&&!r.bk){toast('Pick at least one day.');return}S.prefs.rem=r;save();closeM();render();if(NATIVE)nReminders(r);else remExport(r);return}
   if(f.id==='bcf'){offLookup(fd.get('bc'));return}

@@ -38,6 +38,7 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 - **Fully adjustable workouts.** Days, minutes, split, supersets, weekly volume, rep ranges, rest, RIR, failure, partials and warm-ups in Settings → Workout settings. Tap the minutes on Today to fit a single workout into less time.
 - **Reminders without a server.** Workout and weekly backup reminders are added to your phone's Calendar, which handles the notifications. During workouts the screen stays awake and a beep marks the end of each rest.
 - **Minimal, phone-first screens.** Explanations, help and sources live in one place: Settings → Help & sources.
+- **Saved meals.** Save any logged meal under a name and add it again with one tap.
 - **Barcode scanning and branded products.** Scan a barcode with the camera, or search millions of supermarket products from Open Food Facts. Products you've scanned work offline, and anything missing is remembered after you type its label once.
 - **Google Drive sync (optional).** Sign in with Google to keep your data in a hidden folder of your own Drive, sync between devices and restore on a new phone.
 - **Training blocks** of 6 weeks. Main compound lifts stay fixed so progress can be tracked; at the end of each block Kaizen offers to swap isolation exercises for new variations of the same muscles.
