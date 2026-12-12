@@ -35,6 +35,8 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 - **Exercises to avoid.** Exclude any exercise, or use presets for sore wrists, shoulders, knees or lower back. Kaizen swaps in safe alternatives automatically.
 - **Fully editable program.** Change sets, rep ranges, rest and notes, reorder or swap exercises, add days, or create your own exercises.
 - **Animated exercise demos** for every exercise, with setup, movement and "avoid" cues (original illustrations, drawn in code, no downloads).
+- **Fully adjustable workouts.** Days, minutes, split, supersets, weekly volume, rep ranges, rest, RIR, failure, partials and warm-ups in Settings → Workout settings. Tap the minutes on Today to fit a single workout into less time.
+- **Reminders without a server.** Workout and weekly backup reminders are added to your phone's Calendar, which handles the notifications. During workouts the screen stays awake and a beep marks the end of each rest.
 - **Minimal, phone-first screens.** Explanations, help and sources live in one place: Settings → Help & sources.
 - **Barcode scanning and branded products.** Scan a barcode with the camera, or search millions of supermarket products from Open Food Facts. Products you've scanned work offline, and anything missing is remembered after you type its label once.
 - **Google Drive sync (optional).** Sign in with Google to keep your data in a hidden folder of your own Drive, sync between devices and restore on a new phone.
@@ -93,6 +95,20 @@ To turn it on for your copy of the app, set up a free Google Cloud project once:
 - **New phone:** on the first setup screen, tap **Restore from Google Drive**.
 - **Disconnect** in Settings. You can also delete the Drive copy there.
 
+
+## Free iPhone app (optional)
+
+The web app works as is. If you want a real iPhone app with notifications (rest timer on the lock screen, workout reminders) and haptics, you can build one for free:
+
+1. **Build.** In your GitHub repo, open **Actions → Build iPhone app → Run workflow**. GitHub builds it on a free macOS machine (free for public repos) in about 10 minutes. Download **Kaizen-iPhone-app** from the finished run and unzip it to get `Kaizen.ipa`.
+2. **Install SideStore once.** Follow the official guide at [sidestore.io](https://sidestore.io). It needs a computer (Windows or Mac) one time.
+3. **Install Kaizen.** In SideStore, tap **+** and choose `Kaizen.ipa`. Sign in with your normal Apple ID; no paid developer account is needed.
+4. **Keep it running.** Free Apple IDs sign apps for 7 days. SideStore refreshes them in the background; if it ever lapses, open SideStore and tap **Refresh**. Don't delete the app, or you'll lose its data.
+
+**Notes**
+- The iPhone app keeps its own data. To move your data across, use Settings → Save a backup in the web version, then restore it in the app.
+- Google Drive sync is web-only, because Google blocks sign-in inside apps like this. Use backup files in the app.
+- To update the app, run the workflow again and install the new `Kaizen.ipa` over the old one in SideStore. Your data stays.
 ## Privacy
 
 | | |
@@ -163,6 +179,7 @@ Every rule Kaizen uses is linked to published research. In the app, tap any numb
 | Muscle gain 0.25–0.5% body weight/week | Iraki et al., *Sports* (2019) |
 | Resting energy for active adults | ten Haaf & Weijs, *PLoS One* (2014); O'Neill et al., *Sports Med* (2023) |
 | Workout energy (METs) | 2024 Adult Compendium of Physical Activities |
+| Training approach (10–20 sets, 2×/week, ~3 min rest on compounds, last isolation set to failure, stretch focus, double progression) | Jeremy Ethier, Built With Science articles (2018–2024) |
 | Weekly set targets per muscle, indirect sets count ½ | Pelland et al., *Sports Med* (2026) |
 | ≤ ~10 sets per muscle per session | Remmert et al., SportRxiv (2025) |
 | Prefer long-muscle-length exercises | Maeo et al., *Eur J Sport Sci* (2023); Kinoshita et al., *Front Physiol* (2023) |

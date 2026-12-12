@@ -150,6 +150,9 @@ details.hist{border-top:1px solid var(--line);padding:12px 0}details.hist summar
 .fi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.fi b{font-weight:500}.fi small{display:block;color:var(--mute);font-size:13px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--chip);padding:4px;border-radius:16px;margin:14px 0}
 .ssb{font-style:normal;display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;background:rgb(37 99 255/.12);color:var(--acc);font-size:12px;font-weight:700;margin-right:4px}.warm{margin:4px 0 0;font-size:13px;color:var(--mute)}.progopts{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:10px}
+.set .n.fail{color:var(--acc);font-weight:800}
+.wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 12px}.wd{position:relative}.wd input{position:absolute;opacity:0;width:1px;height:1px}.wd span{display:block;text-align:center;padding:10px 0;border-radius:12px;background:rgb(127 127 127/.12);font-weight:600;font-size:13px}.wd input:checked+span{background:var(--acc);color:#fff}.rchk{display:flex;gap:10px;align-items:center;margin:12px 0}.rchk input{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.tstats .tmin{cursor:pointer}.tstats .tmin b{color:var(--acc)}.wsf h4{margin:16px 0 6px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rng{display:flex;align-items:center;gap:6px}.rng select{flex:1}.wdays .on{background:var(--acc);color:#fff}
 .srh{margin:14px 0 6px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .scanw{position:relative;margin:6px 0 10px;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:4/3}.scanw video{width:100%;height:100%;object-fit:cover;display:block}.scanw .scanbox{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:2px solid var(--acc2);border-radius:12px;box-shadow:0 0 0 999px rgb(0 0 0/.35)}
 .help details{border-bottom:1px solid var(--line,rgb(127 127 127/.18));padding:12px 2px}.help summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}.help summary::after{content:'+';color:var(--mute)}.help details[open] summary::after{content:'–'}.help p{margin:8px 0 0;color:var(--mute);font-size:14px;line-height:1.5}
@@ -321,6 +324,12 @@ cut:['Helms, Aragon & Fitschen (2014). Evidence-based recommendations for natura
 bulk:['Iraki, Fitschen, Espinar & Helms (2019). Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 7(7):154.','https://doi.org/10.3390/sports7070154'],
 tenhaaf:['ten Haaf & Weijs (2014). Resting energy expenditure prediction in recreational athletes of 18–35 years. PLoS One 9(10):e108460.','https://doi.org/10.1371/journal.pone.0108460'],
 rmrath:["O'Neill et al. (2023). Accuracy of resting metabolic rate prediction equations in athletes: a systematic review with meta-analysis. Sports Med 53(12).",'https://doi.org/10.1007/s40279-023-01896-z'],
+je_sets:['Jeremy Ethier (2023). How many sets per muscle group per week to force growth. Built With Science.','https://builtwithscience.com/fitness-tips/how-many-sets-per-muscle-group-per-week/'],
+je_split:['Jeremy Ethier (2024). The best workout split to build muscle (in 2025). Built With Science.','https://builtwithscience.com/fitness-tips/best-workout-split-2025/'],
+je_rest:['Jeremy Ethier (2018). How long to rest between sets to maximize muscle growth. Built With Science.','https://builtwithscience.com/workouts/rest-between-sets'],
+je_fail:['Jeremy Ethier (2020). Should you be training to failure? Built With Science.','https://builtwithscience.com/fitness-tips/training-to-failure/'],
+je_stretch:['Jeremy Ethier (2024). How to gain muscle almost twice as fast. Built With Science.','https://builtwithscience.com/fitness-tips/how-to-gain-muscle-twice-as-fast/'],
+je_po:['Jeremy Ethier (2022). 5 progressive overload techniques to force muscle growth. Built With Science.','https://builtwithscience.com/fitness-tips/progressive-overload-techniques/'],
 pel:['Pelland, Remmert, Robinson, Hinson & Zourdos (2026). The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med.','https://sportrxiv.org/index.php/server/preprint/view/460'],
 sess:['Remmert, Pelland, Robinson, Hinson & Zourdos (2025). Is there too much of a good thing? Meta-regressions of the effect of per-session volume on hypertrophy and strength. SportRxiv preprint.','https://sportrxiv.org/index.php/server/preprint/view/537'],
 prox:['Robinson et al. (2024). Exploring the dose–response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy: a series of meta-regressions. Sports Med.','https://doi.org/10.1007/s40279-024-02069-2'],
@@ -342,17 +351,18 @@ const RULES=[
 ['Training with light equipment','When you max out your heaviest kettlebell or dumbbell, Kaizen keeps you progressing with more reps (up to 30), then a harder variation. Muscle grows about as well with light loads as with heavy ones when sets end close to failure. Heavy loads still build more max strength, so Kaizen tells you which weight to buy next.',['load','fail']],
 ['Effort: 1–2 reps short of failure','Going all the way to failure adds little or no extra growth on average, so your target is 1–2 reps in reserve (RIR). You can change this in Settings.',['fail']],
 ['Smart overload (autoregulation)','After each set you rate your reps in reserve. Kaizen combines that with your reps to estimate your strength, then picks your next load from the weights you actually own. It adjusts the remaining sets during a workout and every exercise for your next session.',['rir','rir2']],
-['Rest periods','Compound lifts get 2 minutes of rest and isolation lifts get 90 seconds (3 minutes on the strength goal). A 2024 meta-analysis found no clear extra growth from resting longer than about 90 seconds. Very short rests cut the weight you can lift, and longer rests helped strength in trained lifters. You can change any rest time.',['restm','rest']],
+['Rest periods','Compound lifts get about 3 minutes and isolation lifts 90 seconds, following Jeremy Ethier. Longer rests let you lift more total volume, which drove more growth and strength than 1-minute rests. With supersets, you rest after each pair.',['je_rest','restm','rest']],
 ['Protein','Your protein target is 1.8 g/kg (2.2 g/kg while dieting). On average, gains stopped improving at around 1.6 g/kg, and the higher target covers individual differences and dieting.',['pro','cut']],
 ['Fat loss pace','Calories are set for a loss of about 0.75% of body weight per week, inside the 0.5–1% range that helps keep muscle.',['cut']],
 ['Muscle gain pace','Calories are set for a gain of about 0.25–0.5% of body weight per week, slower for advanced lifters, to limit fat gain.',['bulk']],
 ['Calories','Your resting energy comes from the ten Haaf equation. It was built from active adults and was the most precise equation in a meta-analysis of athletes, while older formulas tend to underestimate people who train. Kaizen then adds your daily activity and the energy your workouts burn, using MET values from the Compendium of Physical Activities. After about 10 days of food logs and weigh-ins, it measures your real maintenance from your own data.',['tenhaaf','rmrath','met']],
+['Training approach','Kaizen follows Jeremy Ethier\'s public guidance (Built With Science articles and videos): 10–20 sets per muscle a week, each muscle at least twice a week, upper/lower for the best gains per hour, about 3 minutes rest on compound lifts, 1–3 reps in reserve with the last isolation set to failure, stretch-focused exercises, and double progression. Kaizen is not affiliated with him or Built With Science.',['je_sets','je_split','je_rest','je_fail','je_stretch','je_po']],
 ['Weekly volume','Kaizen sets a weekly target per muscle (about 10, 14 or 18 sets for beginners, intermediates and advanced lifters on major muscles) and fills it with the time you have. Indirect work counts as half a set, the method that best predicted gains in the largest meta-regression. Growth keeps rising with more sets, with diminishing returns. Frequency matters little when weekly sets are equal, so any split works.',['pel','vol']],
 ['Sets per session','No more than about 10 sets per muscle in one session. Beyond roughly 11, extra sets added little growth.',['sess']],
 ['Exercise choice','Where your equipment allows, Kaizen prefers exercises that train a muscle at long lengths: overhead triceps extensions, seated leg curls, standing calf raises. They produced more growth than their short-length versions.',['long','calfl']],
 ['Exercise order','Compound lifts come first. Strength improves most in the exercises done early in a session, while growth is similar in any order.',['order']],
 ['Supersets','On shorter sessions, Kaizen pairs exercises for different muscles (e.g. press with row). You do one set of each, then rest. Sessions take about a third less time with similar volume and gains.',['ss','ss2']],
-['Effort','Growth improves as sets get closer to failure; strength depends more on load. Your targets are 1–2 reps in reserve.',['prox','fail']],
+['Effort','Stop 1–2 reps short of failure, and take the last set of each isolation exercise to failure. On flyes, lateral raises, reverse flyes and leg extensions, add a few half reps in the stretched position after failure (lengthened partials).',['je_fail','prox','je_stretch']],
 ['Training blocks','Your program stays the same within each 6-week block, so the progressive overload engine can track and beat your numbers. At the end of a block, Kaizen offers to swap isolation exercises for new variations of the same muscles while your main compound lifts stay. A systematic review found that some planned variation helps growth across different parts of a muscle and strength, while constant random changes can hold you back.',['vary']],
 ['Supplements','Creatine (3–5 g a day) and caffeine (3–6 mg per kg, about an hour before training) have the strongest evidence for performance. Kaizen tracks any supplement you take, but only these two get performance claims.',['creat','caf']],
 ['Mobility','Stretching regularly for two weeks or more increases how far your joints can move. It does very little for muscle soreness, so Kaizen offers mobility for range of motion and feeling loose, not as a recovery fix.',['rom','doms']],
@@ -450,7 +460,7 @@ const splitOf=p=>{const o=SPLITS[p.days]||SPLITS[3],k=o[p.split]?p.split:Object.
 const MAJOR=['chest','back','quad','ham','sh'];
 function volTarget(m,p){const lv={beg:0,int:1,adv:2}[p.exp]??1,str=p.goal==='str';
   let t=MAJOR.includes(m)?(str?[10,12,14]:[10,14,18])[lv]:m==='calf'?(str?[4,6,6]:[6,8,10])[lv]:m==='abs'?[4,6,6][lv]:(str?[4,6,8]:[6,10,12])[lv];
-  if((p.prio||[]).includes(m))t+=MAJOR.includes(m)?4:3;return t}
+  if((p.prio||[]).includes(m))t+=MAJOR.includes(m)?4:3;return Math.max(2,Math.round(t*(+p.volx||1)))}
 const SESS_CAP=10;
 // Prefer exercises that load the muscle at long lengths (Maeo 2023, Kinoshita 2023, Wolf 2023).
 const LONG={tri:['ohext','dbohext','kbohext','skull'],ham:['scurl','rdl','dbrdl'],calf:['scalf','dbcalf','kbcalf','slcalf'],bi:['inccurl'],chest:['dbfly','cfly','incdb','dbbench'],sh:['clatr'],back:['pulldown','pullup','capull','dbpull'],quad:['squat','hack','dbbss','bss','legext']};
@@ -461,7 +471,7 @@ function migrate(){if(S){const f=o=>{if(o&&OLDN[o.name])o.name=OLDN[o.name]};(S.
   if(!Array.isArray(S.profile.eq))S.profile.eq={g:PRE.gym,d:['db','bench'],b:[]}[S.profile.eq]||PRE.gym.slice();
   S.custom=Array.isArray(S.custom)?S.custom:[];S.prefs=Object.assign({autoRest:true,rirC:2,rirI:1,excl:[],backupEvery:7},S.prefs||{});S.prefs.mob=Object.assign({on:false,min:10,focus:'full',days:[]},S.prefs.mob||{});S.mob=Array.isArray(S.mob)?S.mob:[];S.supps=Array.isArray(S.supps)?S.supps:[];S.suppLog=S.suppLog&&typeof S.suppLog==='object'?S.suppLog:{};if(!Array.isArray(S.prefs.excl))S.prefs.excl=[];
   if(!S.profile.inv){const e=S.profile.eq||[];S.profile.inv={db:e.includes('db')?DBS.filter(w=>w>=2):[],kb:e.includes('kb')?[8,12,16,20,24]:[],band:e.includes('band')?[0,1,2,3]:[],bb:e.includes('bb')?300:0,bench:e.includes('bench')?2:0,bar:e.includes('bar'),cable:e.includes('cable'),mach:e.includes('mach')}}
-  S.profile.eq=tokens(S.profile.inv);if((S.v||0)<3){S.v=3;S.program.days.forEach(d=>d.ex.forEach(x=>{const e=BASE.find(b=>b.id===x.id);if(e&&e.k==='c'&&(x.rest===150||x.rest===180)&&S.profile.goal!=='str')x.rest=120}))}
+  S.profile.eq=tokens(S.profile.inv);if((S.v||0)<4){S.v=4;S.program.days.forEach(d=>d.ex.forEach(x=>{const e=BASE.find(b=>b.id===x.id);if(e&&e.k==='c'&&x.rest<180)x.rest=180}))}
   S.food=S.food&&typeof S.food==='object'?S.food:{};S.foods=Array.isArray(S.foods)?S.foods:[];S.bw=Array.isArray(S.bw)?S.bw:[];S.sessions=Array.isArray(S.sessions)?S.sessions:[]}rebuildEx()}
 
 const exclSet=()=>new Set((S&&S.prefs&&S.prefs.excl)||[]);
@@ -487,7 +497,7 @@ function gen(p){
       let e=null;for(let j=0;j<pl.length;j++){const c=pl[(x.v+j)%pl.length];if(!used.has(c.id)){e=c;break}}if(!e)return;used.add(e.id);ex.push({...slot(e,p,prio.includes(e.m)),sets:2})});
     return{name:keys.filter(k=>k===key).length>1&&keys.indexOf(key)!==di?name+' 2':name,ex}});
   // helpers
-  const SS=p.ss!=null?!!p.ss:len<=60,work=x=>(X[x.id]||{}).k==='c'?50:40,secs=x=>work(x)+x.rest;
+  const SS=p.ss!=null?!!p.ss:len<=75,work=x=>(X[x.id]||{}).k==='c'?50:40,secs=x=>work(x)+x.rest;
   const dayT=d=>{let t=0;const done=new Set();d.ex.forEach(x=>{if(done.has(x))return;done.add(x);const y=SS&&x.ss?d.ex.find(z=>z!==x&&z.ss===x.ss):null;
     if(y){done.add(y);const n=Math.max(x.sets,y.sets),m=Math.min(x.sets,y.sets);t+=m*(work(x)+work(y)+15+Math.max(x.rest,y.rest))+(n-m)*(x.sets>y.sets?secs(x):secs(y))+120}else t+=x.sets*secs(x)+60});return t};
   const order=d=>{d.ex=d.ex.map((x,i)=>({x,i})).sort((a,b)=>{const ea=X[a.x.id],eb=X[b.x.id];return(eb.k==='c')-(ea.k==='c')||(prio.includes(eb.m))-(prio.includes(ea.m))||a.i-b.i}).map(o=>o.x);if(SS)makePairs(d);else d.ex.forEach(x=>delete x.ss)};
@@ -507,7 +517,7 @@ function gen(p){
       if(!best)break;best.sets++}};
   grow();
   // 4) a muscle still well short? add one isolation exercise on the day with the most spare time
-  for(let r=0;r<4;r++){const v=vol(),short=Object.keys(tg).filter(m=>(v[m]||0)<tg[m]*.75).sort((a,b)=>((v[a]||0)/tg[a])-((v[b]||0)/tg[b]));if(!short.length)break;let did=false;
+  for(let r=0;r<4;r++){const v=vol(),short=Object.keys(tg).filter(m=>(v[m]||0)<tg[m]*.9).sort((a,b)=>((v[a]||0)/tg[a])-((v[b]||0)/tg[b]));if(!short.length)break;let did=false;
     for(const m of short){const pl=pool(m,'i',p.eq).concat(pool(m,'c',p.eq)).sort((a,b)=>lrank(a)-lrank(b));const dd=days.filter(d=>budget-dayT(d)>=3*(40+90)+60&&dayM(d,m)<SESS_CAP-2&&!d.ex.some(x=>X[x.id].m===m)).sort((a,b)=>dayT(a)-dayT(b))[0];
       if(!dd||!pl.length)continue;const allUsed=new Set(days.flatMap(d=>d.ex.map(x=>x.id)));const e=pl.find(c=>!allUsed.has(c.id))||pl[0];if(dd.ex.some(x=>x.id===e.id))continue;dd.ex.push({...slot(e,p,prio.includes(m)),sets:2});order(dd);did=true;break}
     if(!did)break;grow()}
@@ -518,7 +528,8 @@ function slot(e,p,isPrio){const c=e.k==='c';
   const base=c?(p.exp==='adv'?4:3):(p.exp==='beg'?2:3);
   let r=e.m==='abs'?[10,20]:e.m==='calf'?[10,15]:p.goal==='str'?(c?[4,6]:[8,12]):(c?[6,10]:[10,15]);
   if(!e.inc&&e.m!=='abs')r=c?[8,15]:[12,20];
-  return{id:e.id,sets:Math.min(5,base+(isPrio?1:0)),lo:r[0],hi:r[1],rest:c?(p.goal==='str'?180:120):90}}
+  if(e.inc&&e.m!=='abs'&&e.m!=='calf'){if(c&&p.repC)r=p.repC;if(!c&&p.repI)r=p.repI}
+  return{id:e.id,sets:Math.min(5,base+(isPrio?1:0)),lo:r[0],hi:r[1],rest:c?(+p.restC||180):(+p.restI||90)}}
 const SPLD_OF=p=>splitOf(p)[1];
 function sessSecs(list){const w=x=>(X[x.id]||{}).k==='c'?50:40;let t=300;const done=new Set();list.forEach(x=>{if(done.has(x)||!X[x.id])return;done.add(x);const y=ssPartner(list,x);
   if(y){done.add(y);const m=Math.min(x.sets,y.sets),z=x.sets>y.sets?x:y;t+=m*(w(x)+w(y)+15+Math.max(x.rest,y.rest))+(Math.max(x.sets,y.sets)-m)*(w(z)+z.rest)+120}else t+=x.sets*(w(x)+x.rest)+60});return t}
@@ -564,7 +575,7 @@ function cloudText(){return{ok:'Your data is saved to your account and on this d
 
 /* ---------- Google Drive sync: the user's own Drive, hidden app folder, no server ---------- */
 const GCID=String(window.KAIZEN_GOOGLE_CLIENT_ID||'').trim(),GK='kaizen-google',GFILE='kaizen-data.json',GAPI='https://www.googleapis.com';
-const gOn=()=>!!GCID&&(location.protocol==='https:'||location.hostname==='localhost')&&!(window.claude&&window.claude.use);
+const gOn=()=>!NATIVE&&!!GCID&&(location.protocol==='https:'||location.hostname==='localhost')&&!(window.claude&&window.claude.use);
 let G={};try{G=JSON.parse(localStorage.getItem(GK)||'{}')||{}}catch(e){}
 let gState='idle',gT=null,gBusy=false,gR=null;
 const gSave=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
@@ -621,6 +632,8 @@ function gBanner(){if(!gOn()||!G.on||gLive()||!S||!(S.upd>(G.base||0))||Date.now
 setTimeout(()=>{if(G.on&&gLive())gSync()},600);
 
 /* ---------- smart overload engine ---------- */
+// Lengthened partials after the last set (Jeremy Ethier, 2024: flyes, reverse flyes, lateral raises, leg extensions)
+const LP=['dbfly','cfly','bandfly','pecdeck','rpec','rdfly','latr','clatr','mlat','bandlat','legext'];
 const tRIR=e=>e&&e.k==='c'?+S.prefs.rirC:+S.prefs.rirI;
 const e1r=(w,r,rir)=>w*(1+(r+(rir||0))/30);
 const e1=s=>s.w>0?e1r(s.w,s.r,s.rir):s.r;
@@ -804,11 +817,11 @@ function planSummary(p){const P=gen(p),v=planVol(P),w=p.w,tdee=estTDEE(p,w),t=go
 
 function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.days.length,d=P.days[di],last=S.sessions[S.sessions.length-1],t=targets(),ft=dayTot(today());
   const mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));const wk=S.sessions.filter(s=>s.date>=ymd(mon)).length,st=deloadOn()?[]:stalled();
-  const ex=d.ex.filter(x=>X[x.id]),sets=ex.reduce((a,x)=>a+x.sets,0),mins=Math.round(sessSecs(ex)/60/5)*5;
+  const TM=S.todayMin&&S.todayMin.d===today()?S.todayMin.m:0,ex=TM?fitToday(d.ex.filter(x=>X[x.id]).map(x=>({...x})),TM):d.ex.filter(x=>X[x.id]),sets=ex.reduce((a,x)=>a+x.sets,0),mins=Math.round(sessSecs(ex)/60/5)*5;
   const banners=`${backupDue()?`<section class=banner><b>Time for your backup</b><p class=mute>Save a copy of your data.</p><div class=daytools><button class=btn data-act=dl>Back up now</button><button class="ghost sm" data-act=bsnooze>Tomorrow</button></div></section>`:''}${deloadOn()?`<section class=banner><b>Deload week</b><p class=mute>Half the sets at about 10% lighter, until ${fmtD(addDays(S.deload,7))}.</p><button class="ghost sm" data-act=deloadoff>End deload</button></section>`:st.length>=3?`<section class=banner><b>Recovery check</b><p class=mute>${st.length} lifts stalled. A lighter week may help.</p><button class="ghost sm" data-act=deload>Start a deload week</button></section>`:''}`;
   return`<section class="card hero today"><div class=th><p class=kick>Day ${di+1} of ${P.days.length}</p><span class=wkpill>${wk}/${S.profile.days} this week</span></div>
   <h2>${esc(d.name)}</h2>
-  ${ex.length?`<div class=tstats><div><b>${ex.length}</b><span>exercises</span></div><div><b>${sets}</b><span>sets</span></div><div><b>~${mins}</b><span>min</span></div></div>
+  ${ex.length?`<div class=tstats><div><b>${ex.length}</b><span>exercises</span></div><div><b>${sets}</b><span>sets</span></div><div class=tmin data-act=short role=button tabindex=0 aria-label="Change time for today"><b>~${mins}</b><span>min ✎</span></div></div>
   <button class=big data-act=start><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8 5.5v13l10.5-6.5z"/></svg>Start workout</button>`:'<p class=mute>This day has no exercises yet. Add some in the Program tab.</p>'}
   <div class=tswitch><span>Switch day</span><div class=chips>${P.days.map((x,i)=>`<button class="chip ${i===di?'on':''}" data-act=pick data-i=${i}>${esc(x.name)}</button>`).join('')}</div></div>
   ${last?`<p class=tlast>Last workout · ${fmtD(last.date)} · ${esc(last.name)}</p>`:''}</section>
@@ -820,17 +833,17 @@ function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.day
   ${S.supps.length?`<p class=lbl style="margin-top:12px">Supplements · ${[...suppTaken(today())].length}/${S.supps.length}</p><div class="slist compact">${suppRows(today(),1)}</div>`:''}</section>
   ${mobPlanned(today())&&!S.sessions.some(s=>s.date===today())?'':mobCard(1)}`}
 const elapsed=()=>S.active?mmss(Math.floor((Date.now()-S.active.start)/1000)):'';
-function warmTxt(it,ii){const A=S.active,e=X[it.id];if(!e||e.k!=='c'||!e.inc||A.deload)return'';const RG={chest:'push',sh:'push',tri:'push',back:'pull',bi:'pull',rear:'pull'},rg=m=>RG[m]||'low';if(A.items.slice(0,ii).some(o=>X[o.id]&&X[o.id].k==='c'&&rg(X[o.id].m)===rg(e.m)))return'';
+function warmTxt(it,ii){const A=S.active,e=X[it.id];if(S.prefs.warm===false||!e||e.k!=='c'||!e.inc||A.deload)return'';const RG={chest:'push',sh:'push',tri:'push',back:'pull',bi:'pull',rear:'pull'},rg=m=>RG[m]||'low';if(A.items.slice(0,ii).some(o=>X[o.id]&&X[o.id].k==='c'&&rg(X[o.id].m)===rg(e.m)))return'';
   const w=(it.adj&&it.adj.w)||(it.sug||{}).w;if(!w||w<15)return'';const Ls=loads(e),snap=v=>{if(Ls){const c=[...Ls].filter(l=>l<w).sort((a,b)=>Math.abs(a-v)-Math.abs(b-v))[0];return c}return Math.round(v/e.inc)*e.inc};
   const a=snap(w*.5),b=snap(w*.75),ws=[[a,8],[b,4]].filter(([v],i,arr)=>v>0&&v<w&&(i===0||v!==arr[0][0]));return ws.length?`<p class=warm>Warm-up: ${ws.map(([v,r])=>`${fmtN(v)} kg × ${r}`).join(' · ')}</p>`:''}
 function vActive(){const A=S.active;
   return`<section class="card hero"><p class=kick>In progress · <span id=elapsed>${elapsed()}</span>${A.deload?' · deload':''}</p><h2>${esc(A.name)}</h2>
   </section>
   ${A.items.map((it,ii)=>{const e=X[it.id];if(!e)return'';const s=it.sug||{},lt=lastTxt(it.id),pw=(it.adj&&it.adj.w)||s.w;
-  return`<section class="card ex"><div class=exh><div><h3>${esc(e.n)}</h3><p class=mute>${(()=>{const pr=ssPartner(A.items,it);return pr?`<b class=ssb>Superset ${it.ss}</b> with ${esc(X[pr.id].n)} · `:''})()}${M[e.m]} · ${it.sets.length} × ${s.r||it.lo} (${it.lo}–${it.hi}) · ${s.rir??tRIR(e)} RIR${ssPartner(A.items,it)?'':' · rest '+mmss(it.rest)}</p>${warmTxt(it,ii)}</div><div class=exb><button class="ghost sm" data-act=how data-id="${esc(it.id)}">How to</button><button class="ghost sm" data-act=swap data-i=${ii}>Swap</button></div></div>
+  return`<section class="card ex"><div class=exh><div><h3>${esc(e.n)}</h3><p class=mute>${(()=>{const pr=ssPartner(A.items,it);return pr?`<b class=ssb>Superset ${it.ss}</b> with ${esc(X[pr.id].n)} · `:''})()}${M[e.m]} · ${it.sets.length} × ${s.r||it.lo} (${it.lo}–${it.hi}) · ${s.rir??tRIR(e)} RIR${ssPartner(A.items,it)?'':' · rest '+mmss(it.rest)}${e.k==='i'&&!A.deload&&S.prefs.fail!==false?` · last set: failure${S.prefs.lp!==false&&LP.includes(e.id)?' + partials':''}`:''}</p>${warmTxt(it,ii)}</div><div class=exb><button class="ghost sm" data-act=how data-id="${esc(it.id)}">How to</button><button class="ghost sm" data-act=swap data-i=${ii}>Swap</button></div></div>
   ${lt?`<p class=last>Last time ${esc(lt)}</p>`:''}${it.note?`<p class=last>Your note: ${esc(it.note)}</p>`:''}<p class=tip>${esc(it.adj?it.adj.msg:s.note||'')}</p>
   <div class="set hd"><span>Set</span><span>${e.band?'Band':'kg'}</span><span>Reps</span><span>RIR</span><span></span></div>
-  ${it.sets.map((st,si)=>`<div class="set ${st.ok?'ok':''}" data-i=${ii} data-s=${si}><span class=n>${si+1}</span>
+  ${it.sets.map((st,si)=>`<div class="set ${st.ok?'ok':''}" data-i=${ii} data-s=${si}><span class="n${S.prefs.fail!==false&&e.k==='i'&&!A.deload&&si===it.sets.length-1?' fail':''}">${si+1}</span>
   ${e.band?`<select aria-label="Band, set ${si+1}" data-f=band>${(S.profile.inv.band.length?S.profile.inv.band:[0,1,2,3]).map(b=>`<option value=${b} ${(st.band??s.band)===b?'selected':''}>${BANDS[b]}</option>`).join('')}</select>`:`<input aria-label="Weight, set ${si+1}" inputmode=decimal data-f=w value="${st.w==null?'':esc(st.w)}" placeholder="${pw?esc(pw):e.inc?'–':'BW'}">`}
   <input aria-label="Reps, set ${si+1}" inputmode=numeric data-f=r value="${st.r==null?'':esc(st.r)}" placeholder="${esc(s.r||it.lo)}">
   <select aria-label="RIR, set ${si+1}" data-f=rir>${[0,1,2,3,4].map(v=>`<option value=${v} ${+st.rir===v?'selected':''}>${v===4?'4+':v}</option>`).join('')}</select>
@@ -890,7 +903,7 @@ function vCoach(){return`
   <form id=askf class=inline><textarea name=q rows=2 placeholder="Type your question…" aria-label="Question"></textarea><button class=btn type=submit ${busy?'disabled':''}>Send</button></form>
   <p class=mute id=coachnote>${S.prefs.aiOn&&hasGPU()?'':hasGPU()?'AI is off. Turn it on in Settings.':esc(aiStatus())}</p>`}
 
-function render(){if(ro){ro.disconnect();ro=null}const main=$('#main');
+function render(){try{wkAwake(!!(S&&S.active))}catch(e){}if(ro){ro.disconnect();ro=null}const main=$('#main');
   if(!S&&!W)startWizard();
   if(W){$('#tabs').hidden=true;$('#setb').hidden=true;main.innerHTML=`<header class=ph><p>${S?'Setup':'Welcome to Kaizen'}</p><h1>${S?'Your setup':'Small steps, every session'}</h1></header>`+vWiz();return}
   $('#tabs').hidden=false;$('#setb').hidden=false;
@@ -922,12 +935,57 @@ function confirmM(title,text,act,yes){pend=act;modal(`<h3>${title}</h3><p class=
 function science(focus){modal(`<h3>The science behind Kaizen</h3>
   <div class=sci>${RULES.map(([h,txt,rs])=>`<div><b>${h}</b><p>${txt}</p>${rs.map(k=>`<p class="cite ${k===focus?'hl':''}" id="ref-${k}"><span>${Object.keys(REFS).indexOf(k)+1}</span><a href="${REFS[k][1]}" target=_blank rel=noopener>${esc(REFS[k][0])}</a></p>`).join('')}</div>`).join('')}</div>
   <div class=stack2><button class=btn data-act=close>Close</button></div>`);if(focus){const el=document.getElementById('ref-'+focus);if(el)el.scrollIntoView({block:'center'})}}
+/* ---------- Workout settings: everything about how workouts are built and run ---------- */
+const wopt=(arr,cur,fmt=v=>v)=>arr.map(v=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${fmt(v)}</option>`).join('');
+const tog=(name,on,label)=>`<label class=rchk><input type=checkbox name=${name} ${on?'checked':''}> ${label}</label>`;
+function wsetSheet(){const p=S.profile,q=S.prefs,c=p.goal==='str'?[4,6]:[6,10],i=p.goal==='str'?[8,12]:[10,15],rc=p.repC||c,ri=p.repI||i,R=[3,4,5,6,8,10,12,15,20,25,30];
+  modal(`<h3>Workout settings</h3><form id=wsf class=wsf>
+  <h4>Schedule</h4>
+  <div class=g2><label class=lbl>Days / week<select name=days>${wopt([2,3,4,5,6],p.days)}</select></label>
+  <label class=lbl>Minutes<select name=len>${wopt([20,25,30,35,40,45,50,55,60,65,70,75,80,90,100,110,120],p.len||60)}</select></label></div>
+  <div class=g2><label class=lbl>Split<select name=split>${Object.entries(SPLITS[p.days]||{}).map(([k,[l]])=>`<option value=${k} ${splitOf(p)[0]===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+  <label class=lbl>Supersets<select name=ss>${wopt(['auto','1','0'],p.ss==null?'auto':p.ss?'1':'0',v=>({auto:'Auto',1:'On',0:'Off'}[v]))}</select></label></div>
+  <label class=lbl>Weekly volume<select name=volx>${wopt(['0.7','0.85','1','1.15','1.3'],String(p.volx||1),v=>({'0.7':'Minimal (−30%)','0.85':'Less (−15%)','1':'Standard','1.15':'More (+15%)','1.3':'Max (+30%)'}[v]))}</select></label>
+  <h4>Reps</h4>
+  <div class=g2><label class=lbl>Compound<span class=rng><select name=rcl>${wopt(R,rc[0])}</select>–<select name=rch>${wopt(R,rc[1])}</select></span></label>
+  <label class=lbl>Isolation<span class=rng><select name=ril>${wopt(R,ri[0])}</select>–<select name=rih>${wopt(R,ri[1])}</select></span></label></div>
+  <h4>Rest</h4>
+  <div class=g2><label class=lbl>Compound<select name=restC>${wopt([60,90,120,150,180,240,300],p.restC||180,mmss)}</select></label>
+  <label class=lbl>Isolation<select name=restI>${wopt([30,45,60,75,90,120,150],p.restI||90,mmss)}</select></label></div>
+  <h4>Effort</h4>
+  <div class=g2><label class=lbl>RIR compound<select name=rirC>${wopt([0,1,2,3,4],q.rirC)}</select></label>
+  <label class=lbl>RIR isolation<select name=rirI>${wopt([0,1,2,3,4],q.rirI)}</select></label></div>
+  ${tog('fail',q.fail!==false,'Last isolation set to failure')}${tog('lp',q.lp!==false,'Lengthened partials after failure')}${tog('warm',q.warm!==false,'Warm-up sets')}
+  ${tog('autoRest',q.autoRest!==false,'Auto-start rest timer')}${tog('restSound',q.restSound!==false,'Sound when rest ends')}
+  <div class=stack2><button class=btn type=submit>Save</button><button class=ghost type=button data-act=close>Cancel</button></div></form>`)}
+function wsetSave(fd){const p=S.profile,q=S.prefs,old=JSON.stringify([p.days,p.len,splitOf(p)[0],p.ss,p.volx||1]);
+  const n=k=>+fd.get(k),sw=(a,b)=>a<=b?[a,b]:[b,a];
+  p.days=n('days');p.len=n('len');p.split=fd.get('split');const ssv=fd.get('ss');p.ss=ssv==='auto'?null:ssv==='1';p.volx=+fd.get('volx');
+  if(!SPLITS[p.days]||!SPLITS[p.days][p.split])p.split=null;
+  p.repC=sw(n('rcl'),n('rch'));p.repI=sw(n('ril'),n('rih'));p.restC=n('restC');p.restI=n('restI');
+  q.rirC=n('rirC');q.rirI=n('rirI');['fail','lp','warm','autoRest','restSound'].forEach(k=>q[k]=!!fd.get(k));
+  const rebuild=old!==JSON.stringify([p.days,p.len,splitOf(p)[0],p.ss,p.volx||1]);
+  if(rebuild){S.program=gen(p);S.next=0;S.block={start:today(),n:(S.block?S.block.n:0)+1}}
+  else S.program.days.forEach(d=>d.ex.forEach(x=>{const e=X[x.id];if(!e)return;x.rest=e.k==='c'?p.restC:p.restI;if(e.inc&&e.m!=='abs'&&e.m!=='calf'){const r=e.k==='c'?p.repC:p.repI;x.lo=r[0];x.hi=r[1]}}));
+  save();closeM();render();toast(rebuild?'Program rebuilt.':'Saved.')}
+/* Short on time today: fit today's workout into fewer minutes (isolation sets go first) */
+function fitToday(items,min){const budget=min*60,L=items;let guard=0;
+  const red=(f,lo)=>{const c=L.filter(x=>X[x.id]&&f(X[x.id])&&x.sets>lo).sort((a,b)=>b.sets-a.sets)[0];if(c){c.sets--;return true}return false};
+  const drop=x=>{L.splice(L.indexOf(x),1);const pr=L.find(z=>z.ss&&z.ss===x.ss);if(pr)delete pr.ss};
+  while(sessSecs(L)>budget&&guard++<300){if(red(e=>e.k==='i',2)||red(e=>e.k==='c',2))continue;
+    const iso=[...L].reverse().find(x=>X[x.id]&&X[x.id].k==='i');if(iso&&L.length>2){drop(iso);continue}
+    if(L.length>2){drop(L[L.length-1]);continue}if(red(()=>true,1))continue;break}
+  return L}
+function shortSheet(){const d=S.program.days[S.next%S.program.days.length],full=Math.round(sessSecs(d.ex)/60/5)*5;
+  modal(`<h3>Time for today</h3><div class=wdays style="grid-template-columns:repeat(4,1fr)">${[20,30,45,60].filter(m=>m<full).concat([full]).map(m=>`<button class="ghost${(S.todayMin&&S.todayMin.d===today()?S.todayMin.m:full)===m?' on':''}" data-act=tmin data-m=${m}>${m===full?'Full':m+' min'}</button>`).join('')}</div><div class=stack2><button class=ghost data-act=close>Close</button></div>`)}
+
 /* ---------- Help & sources (all explanations live here, so the rest of the UI stays short) ---------- */
 const HELP=[
-['Reps in reserve (RIR)','After each set, rate how many more reps you could have done. 0 = failure, 2 = two left. Your target is 1–2. Kaizen uses it to pick your next weight.'],
+['Reps in reserve (RIR)','After each set, rate how many more reps you could have done. 0 = failure, 2 = two left. Target 1–2. The last set of isolation exercises (number in blue) goes to failure. "+ partials" means a few half reps in the stretched position after failure.'],
 ['How your program is built','Each muscle gets a weekly set target for your level, filled within your session time. Indirect work counts as half a set, and no muscle gets more than about 10 sets in one session. Compound lifts come first. Where possible, exercises train muscles at long lengths. Change split or supersets in Program.'],
 ['Supersets','Exercises marked A1/A2 are a pair. Do one set of A1, then straight to A2, then rest. Pairs never work the same muscle, so you save time without losing volume.'],
 ['Warm-up','Before your first push, pull and leg lift, do the light warm-up sets shown (not counted).'],
+['Customize','Settings → Workout settings: days, minutes, split, supersets, weekly volume, rep ranges, rest times, RIR targets, failure, partials, warm-ups and timer. Changing days, minutes, split, supersets or volume rebuilds your program; your history stays. Short on time? Tap the minutes on Today to fit just that workout into 20, 30 or 45 minutes.'],
 ['How weights go up','Hit the top of the rep range on every set and the weight goes up next time; otherwise add a rep. Weights always match what you own. When you max out your heaviest weight, Kaizen adds reps (up to 30), then a harder variation, then suggests what to buy.'],
 ['Training blocks','Your exercises stay the same for 6 weeks so progress can be tracked. After each block Kaizen offers to swap isolation exercises for new variations. Main lifts stay.'],
 ['Deloads','If several lifts stall for 3 sessions, Kaizen suggests a lighter week: half the sets, about 10% less weight. Optional.'],
@@ -938,6 +996,7 @@ const HELP=[
 ['Supplements','Creatine (3–5 g a day) and caffeine (3–6 mg/kg, about 60 min before training) have the strongest evidence. Ask a doctor or pharmacist before others, especially with medication or a health condition. Ticking whey also adds it to your food diary.'],
 ['Mobility','Short guided routines. Each length is its own routine that covers the whole area. Pick rest days in Mobility and they appear on Today. Stretching improves range of motion but does little for soreness.'],
 ['AI coach','Runs fully on this phone (WebLLM). Nothing is sent to any AI service. It needs WebGPU (iOS 26 on iPhone 15 Pro or newer). It\'s a small model, so treat answers as guidance.'],
+['Reminders','In the iPhone app (installed with SideStore), reminders and the end-of-rest alert are real notifications, even with the phone locked. In the web version, Settings → Workout reminders adds repeating events to your iPhone Calendar instead; edit or delete them there. During a workout the screen stays on (iOS 18.4 or later) and a beep plays when rest ends (not in silent mode).'],
 ['Your data','Everything is stored on this phone. Kaizen takes an automatic snapshot every week (the last 6), but snapshots are deleted with the app, so save a backup file too. Optional Google Drive sync stores a copy in a hidden folder of your own Drive; Google asks you to reconnect about every hour. Kaizen has no server.'],
 ['Data sources','Food: U.S. Department of Agriculture, FoodData Central SR Legacy (public domain). Products: Open Food Facts contributors (Open Database License). Barcode reading: barcode-detector / ZXing (MIT). On-device AI: WebLLM. Exercise animations and illustrations are original to Kaizen.'],
 ['Disclaimer','Kaizen is not medical advice. Check with a doctor before starting a new training or diet plan, especially with a health condition.']];
@@ -1058,14 +1117,12 @@ function avList(){const q=AV.q.toLowerCase(),have=new Set(S.profile.eq);return O
 function equipSheet(){modal(`<h3>My equipment</h3><div id=eqroot>${invUI(S.profile.inv)}</div><div class=stack2><button class=btn data-act=eqsave>Save equipment</button><button class=ghost data-act=close>Cancel</button></div>`)}
 function settings(){modal(`<h3>Settings</h3><p class=mute id=cloudline>${cloudText()}</p><div class=stack2>
 <button class=btn data-act=equip>My equipment</button><button class=ghost data-act=avoid>Exercises to avoid${S.prefs.excl.length?` (${S.prefs.excl.length})`:''}</button><button class=ghost data-act=edit>Redo setup (goal, schedule, body)</button><button class=ghost data-act=help>Help & sources</button>
-<h4>Training</h4>
-<label class=lbl>Target reps in reserve, compound lifts<select id=rirc>${[0,1,2,3].map(v=>`<option value=${v} ${+S.prefs.rirC===v?'selected':''}>${v}</option>`).join('')}</select></label>
-<label class=lbl>Target reps in reserve, isolation lifts<select id=riri>${[0,1,2,3].map(v=>`<option value=${v} ${+S.prefs.rirI===v?'selected':''}>${v}</option>`).join('')}</select></label>
-<label class=chkline><input type=checkbox id=autorest ${S.prefs.autoRest!==false?'checked':''}><span>Start the rest timer automatically after each set</span></label>
+<h4>Training</h4><button class=btn data-act=wset>Workout settings</button>
 <h4>On-device AI</h4><p class=mute id=aistat style="margin:0">${esc(aiStatus())}</p>
 ${hasGPU()?`<label class=lbl>Model<select id=llmsel>${LLMS.map(([id,l])=>`<option value="${id}" ${(S.prefs.llm||LLMS[0][0])===id?'selected':''}>${l}</option>`).join('')}</select></label>
 <button class=ghost data-act=aion>${S.prefs.aiOn?(llm?'Loaded':'Load now'):'Download and turn on'}</button>${S.prefs.aiOn?'<button class="ghost danger" data-act=aioff>Turn off</button>':''}`:''}
 ${gSection()}
+<h4>Reminders</h4><p class=mute style="margin:0">${S.prefs.rem?`${S.prefs.rem.days.map(k=>WD.find(w=>w[0]===k)[1]).join(' · ')} · ${esc(S.prefs.rem.time)}`:'Off'}</p><button class=ghost data-act=rem>Workout reminders</button>
 <h4>Backup</h4><p class=mute style="margin:0">${S.lastExport?`Last backup: ${fmtD(ymd(new Date(S.lastExport)))}`:'No backup yet'}</p>
 <label class=lbl>Remind me to back up<select id=bkev>${[[7,'Every week'],[14,'Every 2 weeks'],[30,'Every month'],[0,'Never']].map(([v,l])=>`<option value=${v} ${+S.prefs.backupEvery===v?'selected':''}>${l}</option>`).join('')}</select></label>
 <button class=ghost data-act=snaps>Restore a snapshot</button>
@@ -1493,10 +1550,46 @@ function suppSheet(id){const sp=id?S.supps.find(x=>x.id===id):null,have=new Set(
   <div class=stack2><button class=btn type=submit>${sp?'Save':'Add'}</button>${sp?`<button type=button class="ghost danger" data-act=sdel data-id="${esc(sp.id)}">Remove from my list</button>`:''}<button type=button class=ghost data-act=close>Done</button></div></form>`)}
 
 /* ---------- interactions ---------- */
-function startRest(sec,lbl){rest={end:Date.now()+sec*1000,buzz:0};$('#restbar').hidden=false;$('#restbar').classList.remove('done');document.body.classList.add('resting');$('#restl').textContent=lbl||'rest';tickRest()}
-function stopRest(){rest=null;$('#restbar').hidden=true;document.body.classList.remove('resting')}
+function startRest(sec,lbl){wkPrime();nRest(sec>=30?Date.now()+sec*1000:0,lbl);rest={end:Date.now()+sec*1000,buzz:0};$('#restbar').hidden=false;$('#restbar').classList.remove('done');document.body.classList.add('resting');$('#restl').textContent=lbl||'rest';tickRest()}
+function stopRest(){nRest(0);rest=null;$('#restbar').hidden=true;document.body.classList.remove('resting')}
+/* ---------- Native iPhone app (Capacitor build): local notifications + haptics ---------- */
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const capP=n=>{const C=window.Capacitor;if(!C)return null;try{return(C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null)}catch(e){return null}};
+async function nAsk(){if(!NATIVE)return false;try{const L=capP('LocalNotifications');let r=await L.checkPermissions();if(r.display!=='granted')r=await L.requestPermissions();return r.display==='granted'}catch(e){return false}}
+function nRest(endMs,lbl){if(!NATIVE)return;try{const L=capP('LocalNotifications');L.cancel({notifications:[{id:1}]}).catch(()=>{});if(endMs)L.schedule({notifications:[{id:1,title:'Rest over',body:lbl&&lbl!=='rest'?lbl:'Next set',schedule:{at:new Date(endMs),allowWhileIdle:true}}]}).catch(()=>{})}catch(e){}}
+function nBuzz(){if(!NATIVE)return;try{capP('Haptics').vibrate({duration:400}).catch(()=>{})}catch(e){}}
+async function nReminders(r){const L=capP('LocalNotifications');if(!L)return false;if(!(await nAsk())){toast('Allow notifications in iPhone Settings → Kaizen.');return false}
+  const ids=Array.from({length:10},(_,i)=>({id:100+i}));try{await L.cancel({notifications:ids})}catch(e){}
+  const [hh,mm]=r.time.split(':').map(Number),wk={SU:1,MO:2,TU:3,WE:4,TH:5,FR:6,SA:7},list=r.days.map((d,i)=>({id:100+i,title:'Kaizen',body:'Workout time',schedule:{on:{weekday:wk[d],hour:hh,minute:mm},allowWhileIdle:true}}));
+  if(r.bk)list.push({id:109,title:'Kaizen',body:'Back up your data',schedule:{on:{weekday:1,hour:20,minute:0},allowWhileIdle:true}});
+  try{if(list.length)await L.schedule({notifications:list});toast('Reminders set.');return true}catch(e){toast("Couldn't set reminders.");return false}}
+
+/* ---------- Reminders without a server: calendar events (.ics) the phone notifies about ---------- */
+const WD=[['MO','Mon'],['TU','Tue'],['WE','Wed'],['TH','Thu'],['FR','Fri'],['SA','Sat'],['SU','Sun']];
+const DEFDAYS={2:['MO','TH'],3:['MO','WE','FR'],4:['MO','TU','TH','FR'],5:['MO','TU','WE','FR','SA'],6:['MO','TU','WE','TH','FR','SA']};
+function remSheet(){const r=S.prefs.rem||{days:DEFDAYS[S.profile.days]||DEFDAYS[3],time:'18:00',bk:true};
+  modal(`<h3>Reminders</h3><form id=remf><div class=wdays>${WD.map(([k,l])=>`<label class=wd><input type=checkbox name=d value=${k} ${r.days.includes(k)?'checked':''}><span>${l}</span></label>`).join('')}</div>
+  <label class=lbl>Time<input type=time name=t value="${esc(r.time)}"></label><label class=rchk><input type=checkbox name=bk ${r.bk?'checked':''}> Weekly backup (Sun)</label>
+  <div class=stack2><button class=btn type=submit>${NATIVE?'Save':'Add to Calendar'}</button><button class=ghost type=button data-act=close>Cancel</button></div></form>`)}
+function icsFile(r){const pad=n=>String(n).padStart(2,'0'),[hh,mm]=r.time.split(':').map(Number),now=new Date(),stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const first=code=>{const want=WD.findIndex(w=>w[0]===code),d=new Date();d.setHours(0,0,0,0);while((d.getDay()+6)%7!==want)d.setDate(d.getDate()+1);return d};
+  const dt=(d,h,m)=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(h)}${pad(m)}00`,url=location.origin+location.pathname,len=+S.profile.len||60;
+  const ev=(uid,start,dur,sum,rule)=>['BEGIN:VEVENT',`UID:${uid}`,`DTSTAMP:${stamp}`,`DTSTART:${start}`,`DURATION:PT${dur}M`,`SUMMARY:${sum}`,`URL:${url}`,`RRULE:${rule}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${sum}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT'];
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kaizen//Reminders//EN','CALSCALE:GREGORIAN'];
+  if(r.days.length){const d0=r.days.map(first).sort((a,b)=>a-b)[0];L.push(...ev('kaizen-workout@kaizen',dt(d0,hh,mm),len,'Kaizen · Workout','FREQ=WEEKLY;BYDAY='+r.days.join(',')))}
+  if(r.bk)L.push(...ev('kaizen-backup@kaizen',dt(first('SU'),20,0),5,'Kaizen · Back up your data','FREQ=WEEKLY;BYDAY=SU'));
+  L.push('END:VCALENDAR');return L.join('\r\n')}
+async function remExport(r){const f=new File([icsFile(r)],'kaizen-reminders.ics',{type:'text/calendar'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}
+/* keep the screen on and beep when rest ends, during a workout */
+let wkLock=null,wkAudio=null;
+function wkAwake(on){try{if(on&&!wkLock&&navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(l=>{wkLock=l;l.addEventListener('release',()=>{wkLock=null})}).catch(()=>{});if(!on&&wkLock){wkLock.release();wkLock=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&S.active)wkAwake(true)});
+function wkBeep(){if(S.prefs.restSound===false)return;try{wkAudio=wkAudio||new (window.AudioContext||window.webkitAudioContext)();if(wkAudio.state==='suspended')wkAudio.resume();[0,.25,.5].forEach(t=>{const o=wkAudio.createOscillator(),g=wkAudio.createGain();o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(wkAudio.destination);o.start(wkAudio.currentTime+t);o.stop(wkAudio.currentTime+t+.15)})}catch(e){}}
+function wkPrime(){try{wkAudio=wkAudio||new (window.AudioContext||window.webkitAudioContext)();if(wkAudio.state==='suspended')wkAudio.resume()}catch(e){}}
 function tickRest(){if(!rest)return;const left=Math.ceil((rest.end-Date.now())/1000);
-  if(left<=0){$('#restt').textContent='Go!';if(!rest.buzz){rest.buzz=1;$('#restbar').classList.add('done');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>{if(rest&&rest.buzz)stopRest()},5000)}}
+  if(left<=0){$('#restt').textContent='Go!';if(!rest.buzz){rest.buzz=1;$('#restbar').classList.add('done');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}wkBeep();nBuzz();setTimeout(()=>{if(rest&&rest.buzz)stopRest()},5000)}}
   else $('#restt').textContent=mmss(left)}
 setInterval(()=>{const el=$('#elapsed');if(el)el.textContent=elapsed();tickRest()},250);
 function wizSync(){if(!W)return;const k=STEPS[W.i],f=$('#main');
@@ -1518,6 +1611,10 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   const b=ev.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='sedit'){suppSheet(b.dataset.id);return}const a=b.dataset.act,i=+b.dataset.i,row=b.closest('.set');
   switch(a){
   case'settings':settings();break;
+  case'wset':wsetSheet();break;
+  case'short':shortSheet();break;
+  case'tmin':{const m=+b.dataset.m,d=S.program.days[S.next%S.program.days.length],full=Math.round(sessSecs(d.ex)/60/5)*5;S.todayMin=m>=full?null:{d:today(),m};save();closeM();render();break}
+  case'rem':remSheet();break;
   case'rebuild':{if(b.dataset.k){const o=JSON.parse(b.dataset.k);if(o.split)S.profile.split=o.split;if(o.ss!=null)S.profile.ss=o.ss}S.program=gen(S.profile);S.next=0;S.block={start:today(),n:(S.block?S.block.n:0)+1};S.prefs.engAsk=1;closeM();save();render();toast('Program updated.');break}
   case'rebuildno':S.prefs.engAsk=1;save();render();break;
   case'help':helpSheet();break;
@@ -1570,9 +1667,9 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   case'pick':S.next=i;save();render();break;
   case'deload':S.deload=today();save();render();toast('Deload week started.');break;
   case'deloadoff':S.deload=null;save();render();break;
-  case'start':{const di=S.next%S.program.days.length,d=S.program.days[di],dl=deloadOn();if(!d.ex.length){toast('Add exercises to this day first.');return}
-    S.active={day:di,name:d.name,start:Date.now(),deload:dl,items:d.ex.filter(x=>X[x.id]).map(x=>{const sug=suggest(x),e=X[x.id];if(dl){if(sug.w&&e.inc)sug.w=rnd(sug.w*.9,e.inc);sug.note='Deload: lighter weight, fewer sets, leave 3+ reps in reserve.'}
-      return{id:x.id,lo:x.lo,hi:x.hi,rest:x.rest,ss:x.ss||null,note:x.note||'',sug,sets:Array.from({length:dl?Math.max(1,Math.ceil(x.sets/2)):x.sets},()=>({w:e.band?0:null,band:e.band?sug.band:undefined,r:null,rir:sug.rir??2,ok:false}))}})};save();render();scrollTo(0,0);break}
+  case'start':{wkPrime();nAsk();const di=S.next%S.program.days.length,d=S.program.days[di],dl=deloadOn();if(!d.ex.length){toast('Add exercises to this day first.');return}
+    S.active={day:di,name:d.name,start:Date.now(),deload:dl,items:((S.todayMin&&S.todayMin.d===today())?fitToday(d.ex.filter(x=>X[x.id]).map(x=>({...x})),S.todayMin.m):d.ex.filter(x=>X[x.id])).map(x=>{const sug=suggest(x),e=X[x.id];if(dl){if(sug.w&&e.inc)sug.w=rnd(sug.w*.9,e.inc);sug.note='Deload: lighter weight, fewer sets, leave 3+ reps in reserve.'}
+      return{id:x.id,lo:x.lo,hi:x.hi,rest:x.rest,ss:x.ss||null,note:x.note||'',sug,sets:Array.from({length:dl?Math.max(1,Math.ceil(x.sets/2)):x.sets},(_,si,arr)=>({w:e.band?0:null,band:e.band?sug.band:undefined,r:null,rir:(!dl&&S.prefs.fail!==false&&e.k==='i'&&si===(dl?Math.max(1,Math.ceil(x.sets/2)):x.sets)-1)?0:(sug.rir??2),ok:false}))}})};S.todayMin=null;save();render();scrollTo(0,0);break}
   case'tick':{const it=S.active.items[+row.dataset.i],si=+row.dataset.s,st=it.sets[si],s=it.sug||{};
     if(!st.ok){const pw=(it.adj&&it.adj.w)||s.w;if(st.w==null)st.w=pw!=null?pw:(X[it.id].inc?null:0);if(st.w==null){toast('Enter the weight first.');row.querySelector('[data-f=w]').focus();return}
       if(st.r==null)st.r=s.r||it.lo;st.ok=true;autoreg(it,si);if(S.prefs.autoRest!==false){const pr=ssPartner(S.active.items,it);if(pr&&pr.sets[si]&&!pr.sets[si].ok){startRest(15,'Next: '+X[pr.id].n)}else startRest(pr?Math.max(it.rest,pr.rest):it.rest)}}else st.ok=false;save();render();break}
@@ -1635,7 +1732,7 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   case'copy':try{await navigator.clipboard.writeText(JSON.stringify(S));S.lastExport=Date.now();save();toast('Copied. Paste it into a note to keep it.')}catch(e){toast("Copying wasn't allowed.")}break;
   case'imptxt':tryImport($('#imptxt').value);break;
   case'ask':ask(b.dataset.q);break;
-  case'restplus':if(rest){rest.end=Math.max(rest.end,Date.now())+30000;rest.buzz=0;$('#restbar').classList.remove('done')}break;
+  case'restplus':if(rest){rest.end=Math.max(rest.end,Date.now())+30000;nRest(rest.end);rest.buzz=0;$('#restbar').classList.remove('done')}break;
   case'restskip':stopRest();break}});
 let inT=null;
 document.addEventListener('input',ev=>{const t=ev.target;
@@ -1677,6 +1774,8 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,fd
     addFood([{n:q===1?x.n:`${x.n} ×${fmtN(q)}`,kcal:x.kcal*q,p:x.p*q,c:x.c*q,f:x.f*q}]);closeM();render();toast('Added.')}
   if(f.id==='sform'){const n=String(fd.get('n')||'').trim().slice(0,50);if(!n)return;const id=f.dataset.id,o={n,dose:String(fd.get('dose')||'').trim().slice(0,30)||'1 serving',when:WHEN[fd.get('when')]?fd.get('when'):'any',food:fd.get('food')?1:0,kcal:num(fd.get('kcal'))||0,p:num(fd.get('p'))||0,c:num(fd.get('c'))||0,f:0};
     if(id){const sp=S.supps.find(x=>x.id===id);if(sp)Object.assign(sp,o)}else S.supps.push({id:'s'+Date.now().toString(36),...o});closeM();save();render();toast(id?'Saved.':'Added '+n+'.');return}
+  if(f.id==='wsf'){wsetSave(fd);return}
+  if(f.id==='remf'){const r={days:fd.getAll('d'),time:fd.get('t')||'18:00',bk:!!fd.get('bk')};if(!r.days.length&&!r.bk){toast('Pick at least one day.');return}S.prefs.rem=r;save();closeM();render();if(NATIVE)nReminders(r);else remExport(r);return}
   if(f.id==='bcf'){offLookup(fd.get('bc'));return}
   if(f.id==='tgf'){const g=k=>Math.max(0,Math.round(num(fd.get(k))||0));S.targets={kcal:g('kcal'),pro:g('pro'),carb:g('carb'),fat:g('fat')};closeM();save();render()}
   if(f.id==='bwf'){const kg=num(fd.get('kg')),d=fd.get('d')||today();if(!kg||kg<25||kg>350){toast('Enter a valid weight.');return}
