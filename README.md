@@ -35,9 +35,12 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 - **Exercises to avoid.** Exclude any exercise, or use presets for sore wrists, shoulders, knees or lower back. Kaizen swaps in safe alternatives automatically.
 - **Fully editable program.** Change sets, rep ranges, rest and notes, reorder or swap exercises, add days, or create your own exercises.
 - **Animated exercise demos** for every exercise, with setup, movement and "avoid" cues (original illustrations, drawn in code, no downloads).
+- **A plan for years, not weeks.** 6-week blocks with a planned lighter week. Between blocks the rep-range phase rotates, stalled muscles get more sets, accessories can rotate, and your level rises with your training age.
 - **Fully adjustable workouts.** Days, minutes, split, supersets, weekly volume, rep ranges, rest, RIR, failure, partials and warm-ups in Settings → Workout settings. Tap the minutes on Today to fit a single workout into less time.
 - **Reminders without a server.** Workout and weekly backup reminders are added to your phone's Calendar, which handles the notifications. During workouts the screen stays awake and a beep marks the end of each rest.
 - **Minimal, phone-first screens.** Explanations, help and sources live in one place: Settings → Help & sources.
+- **Frequent foods.** Foods you eat often show up first in Add food; one tap adds your usual portion.
+- **Workout recap.** Records, each exercise vs last time, and weekly sets per muscle.
 - **Saved meals.** Save any logged meal under a name and add it again with one tap.
 - **Barcode scanning and branded products.** Scan a barcode with the camera, or search millions of supermarket products from Open Food Facts. Products you've scanned work offline, and anything missing is remembered after you type its label once.
 - **Google Drive sync (optional).** Sign in with Google to keep your data in a hidden folder of your own Drive, sync between devices and restore on a new phone.
@@ -187,6 +190,8 @@ Every rule Kaizen uses is linked to published research. In the app, tap any numb
 | Compound lifts first | Nunes et al., *Eur J Sport Sci* (2021) |
 | Supersets on short sessions | Iversen et al., *Sports Med* (2021); Weakley et al., *Sports Med* (2025) |
 | 1–2 reps in reserve | Robinson et al., *Sports Med* (2024) |
+| 6-week blocks with a lighter week; rotating rep-range phases | Bell et al., *Sports Med Open* (2023); Moesgaard et al., *Sports Med* (2022) |
+| Add volume only where progress stalls, from your own baseline | Scarpelli et al., *J Strength Cond Res* (2022) |
 | Keep main lifts; rotate accessories every ~6-week block | Kassiano et al., *J Strength Cond Res* (2022); Fonseca et al., *J Strength Cond Res* (2014) |
 | Creatine 3–5 g/day; caffeine 3–6 mg/kg ~60 min pre-training | Kreider et al., *J Int Soc Sports Nutr* (2017); Guest et al., *J Int Soc Sports Nutr* (2021) |
 | Stretching improves range of motion; little effect on soreness | Konrad et al., *J Sport Health Sci* (2024); Herbert et al., *Cochrane* (2011) |
