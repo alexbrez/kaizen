@@ -202,10 +202,18 @@ button:active:not(:disabled){transform:scale(.97)}button{transition:transform .0
 .linkb{all:unset;cursor:pointer;display:block;width:100%;text-align:center;margin-top:16px;color:var(--acct);font:600 14px Inter,sans-serif;padding:10px 0}
 .datenav button{min-width:44px;min-height:44px}
 
+/* add food: big meal picker, tall sheet */
+.mealpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 4px}
+.mp{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:600 15px Inter,sans-serif;padding:0 4px}
+.mp.on{background:var(--grad);border-color:transparent;color:#fff}
+.sheet:has(.tall){min-height:86vh;display:flex;flex-direction:column}.sheet:has(.tall)>.stack2:last-child{margin-top:auto;padding-top:14px}
+.sheet .srch input{min-height:52px;font-size:17px}.sheet .srch button{min-height:52px;font-size:16px}
+.pick>button{min-height:56px}
+
 .srh{margin:14px 0 6px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .scanw{position:relative;margin:6px 0 10px;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:4/3}.scanw video{width:100%;height:100%;object-fit:cover;display:block}.scanw .scanbox{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:2px solid var(--acc2);border-radius:12px;box-shadow:0 0 0 999px rgb(0 0 0/.35)}
 .help details{border-bottom:1px solid var(--line,rgb(127 127 127/.18));padding:12px 2px}.help summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}.help summary::after{content:'+';color:var(--mute)}.help details[open] summary::after{content:'–'}.help p{margin:8px 0 0;color:var(--mute);font-size:14px;line-height:1.5}
-.seg button{min-height:42px;border:0;border-radius:12px;background:none;color:var(--mute);font:600 14px Inter,sans-serif}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0/.08)}
+.seg button{min-height:48px;border:0;border-radius:12px;background:none;color:var(--mute);font:600 15px Inter,sans-serif}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0/.08)}
 .pick{display:grid;gap:6px;margin-top:10px}.pick button{text-align:left;justify-content:flex-start;min-height:48px}.pick small{color:var(--mute);font-weight:400}
 .pickd{margin-top:6px}.ailist{margin-top:8px}.ailist small{font-size:13px}
 .srch{display:flex;gap:8px}.srch input{flex:1}.srch .btn{flex:none}
@@ -1106,8 +1114,8 @@ function usdaSearch(q){if(!FDB||!FDB.f.length)return[];const t=q.toLowerCase().s
   return r.sort((a,b)=>a[0]-b[0]).slice(0,40).map(z=>z[1])}
 const defMeal=()=>{const h=new Date().getHours();return h<11?'b':h<15?'l':h<18?'s':'d'};
 function foodSheet(){const A=AF;if(A.tab!=='scan')scanStop();
-  const head=`<h3>Add food</h3><label class=lbl>Meal<select id=afmeal>${Object.entries(MEALS).map(([k,v])=>`<option value=${k} ${A.meal===k?'selected':''}>${v}</option>`).join('')}</select></label>
-  <div class=seg role=tablist>${[['search','Search'],['scan','Scan'],['quick','Quick add'],['ai','Describe']].map(([k,v])=>`<button role=tab aria-selected=${A.tab===k} class="${A.tab===k?'on':''}" data-act=aftab data-t=${k}>${v}</button>`).join('')}</div>`;
+  const head=`<h3>Add food</h3><div class="mealpick tall" role=radiogroup aria-label=Meal>${Object.entries(MEALS).map(([k,v])=>`<button class="mp${A.meal===k?' on':''}" data-act=afmeal data-m=${k} role=radio aria-checked=${A.meal===k}>${v}</button>`).join('')}</div>
+  <div class=seg role=tablist>${[['search','Search'],['scan','Scan'],['quick','Quick'],['ai','Describe']].map(([k,v])=>`<button role=tab aria-selected=${A.tab===k} class="${A.tab===k?'on':''}" data-act=aftab data-t=${k}>${v}</button>`).join('')}</div>`;
   let body='';
   if(A.tab==='search'){if(A.pick){const f=A.pick;body=`<div class=pickd><b>${esc(f.n)}</b><p class=mute>${f.per100?`Per 100 g: ${f.kcal} kcal · P ${f.p} · C ${f.c} · F ${f.f}`:`Per serving: ${f.kcal} kcal · P ${f.p} · C ${f.c} · F ${f.f}`}</p>
     <label class=lbl>${f.per100?'Amount (g)':'Servings'}<input id=afamt inputmode=decimal value="${f.per100?(f.sv||100):1}"></label>${f.per100?`<div class=chips style="flex-wrap:wrap">${(f.por&&f.por.length?f.por:f.sv?[[f.svl||'1 serving',f.sv]]:[]).map(([l,g])=>`<button class=chip data-act=afsv data-g=${g}>${esc(l)} · ${fmtN(g)} g</button>`).join('')}<button class=chip data-act=afsv data-g=100>100 g</button></div>`:''}
@@ -1694,6 +1702,7 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   const b=ev.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='sedit'){suppSheet(b.dataset.id);return}const a=b.dataset.act,i=+b.dataset.i,row=b.closest('.set');
   switch(a){
   case'settings':settings();break;
+  case'afmeal':if(AF){AF.meal=b.dataset.m;document.querySelectorAll('.mealpick .mp').forEach(x=>{const on=x.dataset.m===AF.meal;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})}break;
   case'aipage':aiPage();break;case'gpage':gPage();break;case'bkpage':bkPage();break;
   case'msave':mealSave(b.dataset.m);break;
   case'mlist':mealList(b.dataset.m);break;
