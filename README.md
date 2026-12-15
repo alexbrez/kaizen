@@ -41,6 +41,7 @@ There are no accounts, no servers and no tracking. **Everything you log stays on
 - **Minimal, phone-first screens.** Explanations, help and sources live in one place: Settings → Help & sources.
 - **Frequent foods.** Foods you eat often show up first in Add food; one tap adds your usual portion.
 - **Workout recap.** Records, each exercise vs last time, and weekly sets per muscle.
+- **Edit anything.** Fix a past workout's sets or change a logged food's amount.
 - **Saved meals.** Save any logged meal under a name and add it again with one tap.
 - **Barcode scanning and branded products.** Scan a barcode with the camera, or search millions of supermarket products from Open Food Facts. Products you've scanned work offline, and anything missing is remembered after you type its label once.
 - **Google Drive sync (optional).** Sign in with Google to keep your data in a hidden folder of your own Drive, sync between devices and restore on a new phone.

@@ -46,6 +46,12 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inheri
 .rcx em{flex:none;min-width:46px;text-align:center;padding:5px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px}.rcx em.pr{background:var(--grad);color:#fff;border:0}.rcx em.up{background:var(--okbg);border-color:transparent}.rcx em.dn{border-color:transparent}
 .rcms{display:grid;gap:6px}.rcm{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}.rcm i{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.rcm u{display:block;height:100%;background:var(--grad);border-radius:9px}.rcm small{text-align:right;color:var(--mute);font-size:12.5px}
 .rcb{margin-top:8px;width:100%}
+.row2b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fiedit{all:unset;display:block;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.fiedit:focus-visible{outline:2px solid var(--acc);border-radius:8px}
+.sei{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}.sei>b{display:block;margin-bottom:6px}
+.seh,.ser{display:grid;grid-template-columns:2.2em 1fr 1fr 40px;gap:8px;align-items:center}.seh{font-size:12px;color:var(--mute);padding:0 2px 4px;text-align:center}.ser{margin-bottom:6px}.ser>span:first-child{text-align:center;color:var(--mute);font-weight:600}
+.ser input{width:100%;min-height:44px;text-align:center;font-size:16px}.seb{font-size:13px;text-align:center}.sex{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mute)}
+.sei>.ghost{margin-top:2px;width:100%}
 </style>
 </head>
 <body>
@@ -828,9 +834,22 @@ function recapSheet(id,fresh){const s=S.sessions.find(x=>x.id===id);if(!s)return
   ${vol>0?`<p class=rcv>${fmtK(vol)} kg volume${dv!=null?` · <b class="${dv>0?'up':dv<0?'dn':''}">${dv>0?'+':''}${dv}%</b> vs last ${esc(s.name)}`:''}</p>`:''}
   <h4 class=srh>Exercises</h4><div class=rcl>${rows}</div>${mus?`<h4 class=srh>Sets this week</h4><div class=rcms>${mus}</div>`:''}
   <div class=stack2><button class=btn data-act=close>Done</button></div>`)}
+// Edit a past workout: fix weights/reps, add or remove sets. Fixing the log also fixes the next suggestions.
+let SE=null;
+function seRead(){if(!SE)return;document.querySelectorAll('#sef input[data-i]').forEach(el=>{const t=SE.items[+el.dataset.i]&&SE.items[+el.dataset.i].sets[+el.dataset.j];if(!t)return;const v=num(el.value);if(el.dataset.k==='w')t.w=v>0?v:0;else t.r=v>0?Math.round(v):0})}
+function sesEdit(){const s=SE;modal(`<h3>Edit workout</h3><p class=mute>${esc(s.name)} · ${fmtD(s.date)}</p><form id=sef>${s.items.map((it,i)=>{const e=X[it.id];return`<div class=sei><b>${esc(e?e.n:it.id)}</b><div class=seh><span>Set</span><span>${it.sets.some(t=>t.band!=null)?'Band':'kg'}</span><span>Reps</span><span></span></div>${it.sets.map((t,j)=>`<div class=ser><span>${j+1}</span>${t.band!=null?`<span class=seb>${esc(BANDS[t.band]||'')}</span>`:`<input data-i=${i} data-j=${j} data-k=w inputmode=decimal value="${t.w?fmtN(t.w):''}" placeholder=0 aria-label="Set ${j+1} kg">`}<input data-i=${i} data-j=${j} data-k=r inputmode=numeric value="${t.r||''}" aria-label="Set ${j+1} reps"><button type=button class=sex data-act=sedels data-i=${i} data-j=${j} aria-label="Remove set ${j+1}">✕</button></div>`).join('')}<button type=button class="ghost sm" data-act=seadd data-i=${i}>+ Set</button></div>`}).join('')}
+  <div class=stack2><button class=btn type=submit>Save</button><button type=button class=ghost data-act=close>Cancel</button></div></form>`)}
+// Edit a logged food's amount. Gram entries rescale by grams; others by servings of the original.
+let FE=null;
+function feBase(x){return x.bk||{n:x.n,kcal:x.kcal,p:x.p,c:x.c,f:x.f}}
+function foodEdit(id){const x=(S.food[fdate]||[]).find(y=>y.id===id);if(!x)return;FE=id;const gm=x.b&&x.g>0;
+  modal(`<h3>${esc(gm?x.b:feBase(x).n)}</h3><form id=fef><label class=lbl>${gm?'Amount (g)':'Servings'}<input id=feamt name=a inputmode=decimal value="${gm?fmtN(x.g):fmtN(x.q||1)}"></label><p id=feprev class=tipline></p>
+  <div class=stack2><button class=btn type=submit>Save</button><button type=button class="ghost danger" data-act=fdel data-id="${esc(x.id)}">Remove</button><button type=button class=ghost data-act=close>Cancel</button></div></form>`);fePrev()}
+function feVals(x,a){const gm=x.b&&x.g>0,bs=feBase(x),k=gm?a/x.g:a/(x.q||1);return{kcal:x.kcal*k,p:x.p*k,c:x.c*k,f:x.f*k,n:gm?`${x.b} (${fmtK(a)} g)`:a===1?bs.n:`${bs.n} ×${fmtN(a)}`}}
+function fePrev(){const x=(S.food[fdate]||[]).find(y=>y.id===FE),el=$('#feprev'),a=num(($('#feamt')||{}).value);if(!x||!el)return;if(!(a>0)){el.textContent='';return}const v=feVals(x,a);el.textContent=`${fmtK(v.kcal)} kcal · P ${fmtN(v.p)} · C ${fmtN(v.c)} · F ${fmtN(v.f)}`}
 function daySheet(d){const ss=S.sessions.filter(s=>s.date===d),t=targets(),ft=dayTot(d),bw=(S.bw||[]).find(b=>b.d===d);
   modal(`<h3>${d===today()?'Today':pd(d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h3><div class=dsum>
-  ${ss.length?ss.map(s=>`<div><b>${esc(s.name)}</b><span>${s.items.reduce((a,i)=>a+i.sets.length,0)} sets${s.dur?` · ${s.dur} min`:''}</span>${s.items.map(i=>`<span>${esc(X[i.id]?X[i.id].n:i.id)}: ${esc(setTxt(i.sets))}</span>`).join('')}<button class="ghost sm rcb" data-act=recap data-id=${s.id}>Recap</button></div>`).join(''):'<div><b>Rest day</b><span>No workout logged.</span></div>'}
+  ${ss.length?ss.map(s=>`<div><b>${esc(s.name)}</b><span>${s.items.reduce((a,i)=>a+i.sets.length,0)} sets${s.dur?` · ${s.dur} min`:''}</span>${s.items.map(i=>`<span>${esc(X[i.id]?X[i.id].n:i.id)}: ${esc(setTxt(i.sets))}</span>`).join('')}<div class=row2b><button class="ghost sm" data-act=recap data-id=${s.id}>Recap</button><button class="ghost sm" data-act=wedit data-id=${s.id}>Edit</button></div></div>`).join(''):'<div><b>Rest day</b><span>No workout logged.</span></div>'}
   ${(S.suppLog[d]||[]).length?`<div><b>Supplements</b><span>${(S.suppLog[d]||[]).map(i=>{const sp=S.supps.find(x=>x.id===i);return sp?esc(sp.n):''}).filter(Boolean).join(' · ')}</span></div>`:''}${mobDone(d).map(x=>`<div><b>Mobility · ${MOBF[x.f]?MOBF[x.f][0]:''}</b><span>${x.min} min</span></div>`).join('')}${mobPlanned(d)&&!mobDone(d).length&&!ss.length?'<div><b>Mobility planned</b><span>Rest-day routine from your plan</span></div>':''}<div>${mrow('Calories',ft.kcal,t.kcal,'')}${mrow('Protein',ft.p,t.pro,'g')}</div>${bw?`<div><b>Weigh-in</b><span>${fmtN(bw.kg)} kg</span></div>`:''}</div>
   <div class=stack2><button class=btn data-act=cdfood data-d=${d}>Open food diary for this day</button><button class=ghost data-act=close>Close</button></div>`)}
 
@@ -984,7 +1003,7 @@ function vProg(){const ss=S.sessions;
   ${(()=>{const u=upgrades(),k=Object.keys(u);return k.length?`<section class=card><h3>Worth buying next</h3><p class=mute>You've maxed out these weights.</p>${k.map(n=>`<div class=upg><b>${esc(n)}</b><span>${u[n].map(esc).join(' · ')}</span></div>`).join('')}</section>`:''})()}
   ${st.length?`<section class=card><h3>Lifts to watch</h3><p class=mute>No estimated-strength gain over the last 3 sessions.</p><ul class=rules>${st.map(id=>`<li>${esc(X[id].n)}</li>`).join('')}</ul></section>`:''}
   <section class=card><h3>Sets per muscle, last 7 days</h3>${volRows(weekVol())}</section>
-  <section class=card><h3>History</h3>${ss.slice(-20).reverse().map(s=>`<details class=hist><summary><b>${fmtD(s.date)}</b> · ${esc(s.name)} <span class=mute>· ${s.items.reduce((a,i)=>a+i.sets.length,0)} sets${s.dur?` · ${s.dur} min`:''}</span></summary>${s.items.map(i=>`<p><b>${esc(X[i.id]?X[i.id].n:i.id)}</b> ${esc(setTxt(i.sets))}</p>`).join('')}<button class="ghost sm danger" data-act=delsess data-id="${esc(s.id)}">Delete workout</button></details>`).join('')}</section>`}
+  <section class=card><h3>History</h3>${ss.slice(-20).reverse().map(s=>`<details class=hist><summary><b>${fmtD(s.date)}</b> · ${esc(s.name)} <span class=mute>· ${s.items.reduce((a,i)=>a+i.sets.length,0)} sets${s.dur?` · ${s.dur} min`:''}</span></summary>${s.items.map(i=>`<p><b>${esc(X[i.id]?X[i.id].n:i.id)}</b> ${esc(setTxt(i.sets))}</p>`).join('')}<div class=row2b><button class="ghost sm" data-act=wedit data-id="${esc(s.id)}">Edit</button><button class="ghost sm danger" data-act=delsess data-id="${esc(s.id)}">Delete</button></div></details>`).join('')}</section>`}
 
 const pct=(a,b)=>b>0?Math.min(100,a/b*100):0;
 function mrow(l,a,b,u){return`<div class=mrow><span>${l}</span><div class=mtrack><i class="${a>b*1.05?'over':''}" style="width:${pct(a,b)}%"></i></div><b>${fmtK(a)} / ${fmtK(b)} ${u}</b></div>`}
@@ -1007,7 +1026,7 @@ function vFood(){const t=targets(),d=fdate,tot=dayTot(d),left=t.kcal-tot.kcal,li
   <button class=big data-act=fadd>+ Add food</button></section>
   ${Object.entries(MEALS).map(([k,l])=>{const items=list.filter(x=>x.meal===k),sum=items.reduce((a,x)=>a+(+x.kcal||0),0),yi=y.filter(x=>x.meal===k);
   return`<section class="card meal"><div class=mealh><div><h3>${l}</h3><span class=mute>${fmtK(sum)} kcal</span></div><button class=addc data-act=fadd data-m=${k} aria-label="Add food to ${l}">+</button></div>
-  ${items.map(x=>`<div class=fi><div><b>${esc(x.n)}</b><small>${fmtK(x.kcal)} kcal · P ${fmtN(x.p)} · C ${fmtN(x.c)} · F ${fmtN(x.f)}</small></div><button class="ghost sm" data-act=fdel data-id="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('')}
+  ${items.map(x=>`<div class=fi><button class=fiedit data-act=fedit data-id="${esc(x.id)}" aria-label="Edit ${esc(x.n)}"><b>${esc(x.n)}</b><small>${fmtK(x.kcal)} kcal · P ${fmtN(x.p)} · C ${fmtN(x.c)} · F ${fmtN(x.f)}</small></button><button class="ghost sm" data-act=fdel data-id="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('')}
   ${mealChips(k)}${(!items.length&&yi.length)||items.length>1?`<div class=daytools>${!items.length&&yi.length?`<button class="ghost sm" data-act=fcopy data-m=${k}>Same as yesterday</button>`:''}${items.length>1?`<button class="ghost sm" data-act=msave data-m=${k}>Save meal</button>`:''}</div>`:''}</section>`}).join('')}
   <section class=card><h3>Your targets</h3><p class=mute>${t.custom?'Custom targets':`Maintenance <b>${fmtK(t.tdee)} kcal</b>${t.src==='measured'?' · measured':' · estimated'}`}</p>
   <p class=mute>${GOAL[S.profile.goal]}: ${fmtK(t.kcal)} kcal · ${t.pro} g protein${wk.length?` · ${wk.length}-day avg ${fmtK(mean(wk))}`:''}</p>
@@ -1114,6 +1133,7 @@ const HELP=[
 ['Muscle score','Out of 10. Up to 6 points from weekly hard sets over the last 2 weeks (target 10–20). Up to 4 points from your strength trend over 6 weeks. It measures training, not muscle size. Compound lifts count half a set for helper muscles.'],
 ['Calories and protein','Maintenance = resting energy (ten Haaf equation) × daily activity + workouts. After about 10 days of logging food and weight, Kaizen measures your real maintenance from your data. Protein: 1.8 g/kg, or 2.2 g/kg when cutting.'],
 ['Frequent foods','Foods you log 2+ times in 60 days appear under Frequent in Add food, with the current meal first. Tap + to add the same portion. Picking a food again also fills in the amount you used last time.'],
+['Fixing mistakes','Workouts: open History or a day in the calendar and tap Edit to change weights and reps or add/remove sets. Next suggestions use the fixed numbers. Food: tap any logged food to change the amount.'],
 ['Workout recap','Shown when you finish: time, sets, new records, volume vs the last time you did this day, each exercise vs last time, and your sets this week per muscle against target. Reopen it from any day in the calendar.'],
 ['Saved meals','Log a meal, tap Save meal under it and give it a name. It then appears as a one-tap button in every meal. Saving again with the same name updates it. All meals lets you add or delete any saved meal.'],
 ['Weigh-ins','Weigh in 3–4 times a week, in the morning after the bathroom. After 2 weeks you see your trend, and Kaizen uses it to measure your real maintenance calories.'],
@@ -1826,6 +1846,10 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   case'wk':wkOff=Math.min(0,wkOff+(+b.dataset.n));render();break;
   case'cday':daySheet(b.dataset.d);break;
   case'recap':recapSheet(b.dataset.id);break;
+  case'wedit':{const s=S.sessions.find(x=>x.id===b.dataset.id);if(!s)return;SE=JSON.parse(JSON.stringify(s));sesEdit();break}
+  case'sedels':seRead();SE.items[+b.dataset.i].sets.splice(+b.dataset.j,1);sesEdit();break;
+  case'seadd':{seRead();const l=SE.items[+b.dataset.i].sets,t=l[l.length-1];l.push(t?{...t}:{w:0,r:0,rir:2});sesEdit();break}
+  case'fedit':foodEdit(b.dataset.id);break;
   case'cdfood':fdate=b.dataset.d;closeM();tab='food';render();scrollTo(0,0);break;
   case'bside':bodySide=b.dataset.s;if(bodySide==='front'&&['back','rear','tri','glute','ham'].includes(selMus))selMus='chest';if(bodySide==='back'&&['chest','sh','bi','quad','abs'].includes(selMus))selMus='back';render();break;
   case'equip':equipSheet();break;
@@ -1883,7 +1907,7 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   case'aisearch':aiSearch();break;
   case'offsearch':offSearch();break;
   case'aiadd':{const sel=[...document.querySelectorAll('[data-ai]')].filter(c=>c.checked).map(c=>AF.ai[+c.dataset.ai]);if(!sel.length)return;addFood(sel);closeM();render();toast(`Added ${sel.length} item${sel.length>1?'s':''}.`);break}
-  case'fdel':{const l=S.food[fdate]||[];S.food[fdate]=l.filter(x=>x.id!==b.dataset.id);if(!S.food[fdate].length)delete S.food[fdate];save([fmonth(fdate)]);render();break}
+  case'fdel':{const l=S.food[fdate]||[];S.food[fdate]=l.filter(x=>x.id!==b.dataset.id);if(!S.food[fdate].length)delete S.food[fdate];save([fmonth(fdate)]);if(b.closest('#modal'))closeM();render();break}
   case'fcopy':{const m=b.dataset.m,y=(S.food[addDays(fdate,-1)]||[]).filter(x=>x.meal===m);addFood(y.map(x=>({...x,meal:m})));render();break}
   case'tgedit':{const t=targets();modal(`<h3>Your own targets</h3><form id=tgf><div class=row3><label>Calories<input name=kcal inputmode=numeric value="${t.kcal}"></label><label>Protein (g)<input name=pro inputmode=numeric value="${t.pro}"></label><label>Carbs (g)<input name=carb inputmode=numeric value="${t.carb}"></label></div><div class=row3><label>Fat (g)<input name=fat inputmode=numeric value="${t.fat}"></label><span></span><span></span></div><div class=stack2><button class=btn type=submit>Save</button><button type=button class=ghost data-act=close>Cancel</button></div></form>`);break}
   case'tgauto':S.targets=null;save();render();break;
@@ -1907,6 +1931,7 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   case'restskip':stopRest();break}});
 let inT=null;
 document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.id==='feamt'){fePrev();return}
   if(t.id==='afq'&&AF){AF.q=t.value;if(!t.value)AF.aires=null;$('#aflist').innerHTML=foodList(AF.q);return}
   if(t.id==='afamt'){afPrev();return}
   if(t.id==='avq'&&AV){AV.q=t.value;$('#avlist').innerHTML=avList();return}
@@ -1933,6 +1958,13 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.id==='imp'&&t.files[0]){t.files[0].text().then(tryImport)}});
 document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.body .mus')){ev.preventDefault();selMus=ev.target.dataset.m;render();return}if(ev.key==='Enter'&&ev.target.id==='afq'){ev.preventDefault();offSearch()}});
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,fd=new FormData(f);
+  if(f.id==='sef'&&SE){seRead();const i=S.sessions.findIndex(x=>x.id===SE.id);if(i<0){closeM();return}
+    const items=SE.items.map(it=>({...it,sets:it.sets.filter(t=>t.r>0)})).filter(it=>it.sets.length);
+    if(!items.length){closeM();confirmM('Delete workout?','No sets left, so it will be removed from your history.','del:'+SE.id,'Delete');SE=null;return}
+    S.sessions[i]={...S.sessions[i],items};SE=null;save([monthOf(S.sessions[i].date)]);closeM();render();toast('Workout updated.');return}
+  if(f.id==='fef'&&FE){const l=S.food[fdate]||[],x=l.find(y=>y.id===FE),a=num(fd.get('a'));if(!x){closeM();return}if(!(a>0)){toast('Enter an amount.');return}
+    const v=feVals(x,a),gm=x.b&&x.g>0;if(!gm&&!x.bk)x.bk=feBase(x);Object.assign(x,{n:v.n.slice(0,80),kcal:Math.round(v.kcal),p:Math.round(v.p*10)/10,c:Math.round(v.c*10)/10,f:Math.round(v.f*10)/10});if(gm)x.g=a;else x.q=a;
+    FE=null;save([fmonth(fdate)]);closeM();render();toast('Updated.');return}
   if(f.id==='exf'){const x=S.program.days[+f.dataset.d].ex[+f.dataset.j];let lo=Math.max(1,+fd.get('lo')||1),hi=Math.max(1,+fd.get('hi')||1);if(lo>hi)[lo,hi]=[hi,lo];
     Object.assign(x,{sets:Math.min(10,Math.max(1,+fd.get('sets')||1)),lo,hi,rest:+fd.get('rest')||90,note:String(fd.get('note')||'').trim().slice(0,120)});closeM();save();render()}
   if(f.id==='dnf'){const n=String(fd.get('n')||'').trim().slice(0,40);if(n){S.program.days[+f.dataset.d].name=n;closeM();save();render()}}
