@@ -395,6 +395,9 @@ calfl:['Kinoshita et al. (2023). Triceps surae muscle hypertrophy is greater aft
 order:['Nunes et al. (2021). What influence does resistance exercise order have on muscular strength gains and muscle hypertrophy? A systematic review and meta-analysis. Eur J Sport Sci 21(2).','https://doi.org/10.1080/17461391.2020.1733672'],
 ss:['Iversen, Norum, Schoenfeld & Fimland (2021). No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med 51(10).','https://doi.org/10.1007/s40279-021-01490-1'],
 ss2:['Weakley et al. (2025). Superset versus traditional resistance training prescriptions: a systematic review and meta-analysis. Sports Med.','https://doi.org/10.1007/s40279-025-02176-8'],
+period:['Moesgaard et al. (2022). Effects of periodization on strength and muscle hypertrophy in volume-equated resistance training programs: a systematic review and meta-analysis. Sports Med 52(7).','https://doi.org/10.1007/s40279-021-01636-1'],
+indvol:['Scarpelli et al. (2022). Muscle hypertrophy response is affected by previous resistance training volume in trained individuals. J Strength Cond Res 36(4).','https://doi.org/10.1519/JSC.0000000000003558'],
+deload:['Bell et al. (2023). Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach. Sports Med Open 9:87.','https://doi.org/10.1186/s40798-023-00633-0'],
 vary:['Kassiano et al. (2022). Does varying resistance exercises promote superior muscle hypertrophy and strength gains? A systematic review. J Strength Cond Res 36(6).','https://doi.org/10.1519/JSC.0000000000004258'],
 creat:['Kreider et al. (2017). International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 14:18.','https://doi.org/10.1186/s12970-017-0173-z'],
 caf:['Guest et al. (2021). International Society of Sports Nutrition position stand: caffeine and exercise performance. J Int Soc Sports Nutr 18:1.','https://doi.org/10.1186/s12970-020-00383-4'],
@@ -420,7 +423,7 @@ const RULES=[
 ['Exercise order','Compound lifts come first. Strength improves most in the exercises done early in a session, while growth is similar in any order.',['order']],
 ['Supersets','On shorter sessions, Kaizen pairs exercises for different muscles (e.g. press with row). You do one set of each, then rest. Sessions take about a third less time with similar volume and gains.',['ss','ss2']],
 ['Effort','Stop 1–2 reps short of failure, and take the last set of each isolation exercise to failure. On flyes, lateral raises, reverse flyes and leg extensions, add a few half reps in the stretched position after failure (lengthened partials).',['je_fail','prox','je_stretch']],
-['Training blocks','Your program stays the same within each 6-week block, so the progressive overload engine can track and beat your numbers. At the end of a block, Kaizen offers to swap isolation exercises for new variations of the same muscles while your main compound lifts stay. A systematic review found that some planned variation helps growth across different parts of a muscle and strength, while constant random changes can hold you back.',['vary']],
+['Long-term plan','6-week blocks: 5 progressive weeks and a lighter week, the range coaches commonly use (every 4–8 weeks). Rep ranges on main lifts rotate between blocks; periodized training gave greater strength gains than non-periodized training at equal volume, with similar muscle growth. Volume rises only for muscles that stall, starting from your own current volume, which produced more growth than a fixed volume in trained lifters. Exercises for accessories can rotate each block; main lifts stay.',['period','indvol','deload','vary']],
 ['Supplements','Creatine (3–5 g a day) and caffeine (3–6 mg per kg, about an hour before training) have the strongest evidence for performance. Kaizen tracks any supplement you take, but only these two get performance claims.',['creat','caf']],
 ['Mobility','Stretching regularly for two weeks or more increases how far your joints can move. It does very little for muscle soreness, so Kaizen offers mobility for range of motion and feeling loose, not as a recovery fix.',['rom','doms']],
 ['Strength estimate','Estimated 1RM uses the Epley formula, counting reps done plus reps in reserve. It is an estimate, not a max test.',[]],
@@ -517,7 +520,7 @@ const splitOf=p=>{const o=SPLITS[p.days]||SPLITS[3],k=o[p.split]?p.split:Object.
 const MAJOR=['chest','back','quad','ham','sh'];
 function volTarget(m,p){const lv={beg:0,int:1,adv:2}[p.exp]??1,str=p.goal==='str';
   let t=MAJOR.includes(m)?(str?[10,12,14]:[10,14,18])[lv]:m==='calf'?(str?[4,6,6]:[6,8,10])[lv]:m==='abs'?[4,6,6][lv]:(str?[4,6,8]:[6,10,12])[lv];
-  if((p.prio||[]).includes(m))t+=MAJOR.includes(m)?4:3;return Math.max(2,Math.round(t*(+p.volx||1)))}
+  if((p.prio||[]).includes(m))t+=MAJOR.includes(m)?4:3;t+=(p.vadj&&+p.vadj[m])||0;return Math.max(2,Math.round(t*(+p.volx||1)))}
 const SESS_CAP=10;
 // Prefer exercises that load the muscle at long lengths (Maeo 2023, Kinoshita 2023, Wolf 2023).
 const LONG={tri:['ohext','dbohext','kbohext','skull'],ham:['scurl','rdl','dbrdl'],calf:['scalf','dbcalf','kbcalf','slcalf'],bi:['inccurl'],chest:['dbfly','cfly','incdb','dbbench'],sh:['clatr'],back:['pulldown','pullup','capull','dbpull'],quad:['squat','hack','dbbss','bss','legext']};
@@ -551,7 +554,11 @@ function gen(p){
     prio.forEach(m=>{if(!added[m]&&(list.some(x=>x.m===m)||(di===0&&!present.has(m)))){list.push({m,k:'i',v:1});added[m]=1}});
     const used=new Set(),ex=[];
     list.forEach(x=>{let pl=pool(x.m,x.k,p.eq);if(!pl.length)pl=pool(x.m,null,p.eq);if(!pl.length)return;pl=pl.slice().sort((a,b)=>lrank(a)-lrank(b));
-      let e=null;for(let j=0;j<pl.length;j++){const c=pl[(x.v+j)%pl.length];if(!used.has(c.id)){e=c;break}}if(!e)return;used.add(e.id);ex.push({...slot(e,p,prio.includes(e.m)),sets:2})});
+      let e=null;for(let j=0;j<pl.length;j++){const c=pl[(x.v+j)%pl.length];if(!used.has(c.id)){e=c;break}}if(!e)return;
+      // block rotation: swap an accessory for another variation that uses the same kind of equipment
+      if(x.k==='i'&&+p.rot&&!['abs','glute'].includes(e.m)){const fam=q=>q.req[0]||'bw',NOROT=['kbws','kbhalo','towel','sissy','spanish','kbwind'],alt=pl.filter(c=>fam(c)===fam(e)&&!NOROT.includes(c.id)&&!used.has(c.id));
+        const good=pl.filter(c=>(LONG[e.m]||[]).includes(c.id)&&c.k==='i'&&!used.has(c.id)),gf=good.filter(c=>fam(c)===fam(e)),cand=gf.length>1&&gf.includes(e)?gf:good.length>1&&good.includes(e)?good:alt;
+        if(cand.length>1){const i0=Math.max(0,cand.indexOf(e));e=cand[(i0+(+p.rot))%cand.length]}}used.add(e.id);ex.push({...slot(e,p,prio.includes(e.m)),sets:2})});
     return{name:keys.filter(k=>k===key).length>1&&keys.indexOf(key)!==di?name+' 2':name,ex}});
   // helpers
   const SS=p.ss!=null?!!p.ss:len<=75,work=x=>(X[x.id]||{}).k==='c'?50:40,secs=x=>work(x)+x.rest;
@@ -584,6 +591,7 @@ function gen(p){
 function slot(e,p,isPrio){const c=e.k==='c';
   const base=c?(p.exp==='adv'?4:3):(p.exp==='beg'?2:3);
   let r=e.m==='abs'?[10,20]:e.m==='calf'?[10,15]:p.goal==='str'?(c?[4,6]:[8,12]):(c?[6,10]:[10,15]);
+  if(e.inc&&e.m!=='abs'&&e.m!=='calf'&&p.phase){const ph=(PHASES[p.goal==='str'?'str':'hyp'][p.phase]||{});if(ph.c)r=c?ph.c:ph.i}
   if(!e.inc&&e.m!=='abs')r=c?[8,15]:[12,20];
   if(e.inc&&e.m!=='abs'&&e.m!=='calf'){if(c&&p.repC)r=p.repC;if(!c&&p.repI)r=p.repI}
   return{id:e.id,sets:Math.min(5,base+(isPrio?1:0)),lo:r[0],hi:r[1],rest:c?(+p.restC||180):(+p.restI||90)}}
@@ -697,7 +705,10 @@ const e1=s=>s.w>0?e1r(s.w,s.r,s.rir):s.r;
 const capOf=sets=>Math.max(0,...sets.filter(s=>s.w>0).map(s=>e1r(s.w,s.r,s.rir)));
 const rnd=(v,inc)=>Math.max(inc,Math.round(v/inc)*inc);
 function hist(id){const out=[];for(let i=S.sessions.length-1;i>=0;i--){const it=S.sessions[i].items.find(t=>t.id===id);if(it&&it.sets.length)out.push({...it,date:S.sessions[i].date})}return out}
-const deloadOn=()=>S.deload&&daysAgo(S.deload)<7;
+const deloadOn=()=>(S.deload&&daysAgo(S.deload)<7)||plannedDeload()||comeback();
+// Back after 2+ weeks off (illness, holiday): the first session is a lighter one, then normal progression resumes.
+function comeback(){if(!S.sessions.length||S.active)return false;const last=S.sessions.reduce((a,x)=>x.date>a?x.date:a,'');return daysAgo(last)>=14&&!(S.cbSkip===last)}
+function plannedDeload(){if(!S.program||S.prefs.planDeload===false||!S.block||S.block.noDl)return false;const b=blockInfo();return b.wk===BLOCK_WEEKS&&!b.due}
 function harderOf(id){const h=HARD[id];return h&&X[h]&&pool(X[h].m,null,S.profile.eq).some(e=>e.id===h)?X[h]:null}
 function suggestBand(x,e,h,R){const own=(S.profile.inv.band||[]),MAXR=30;
   if(!h.length)return{band:own.length?own[Math.floor((own.length-1)/2)]:null,w:0,r:x.lo,rir:R,note:`Pick the band that leaves about ${R} rep${R===1?'':'s'} in the tank at ${x.lo}–${x.hi} reps.`};
@@ -720,10 +731,10 @@ function suggest(x){const e=X[x.id],h=hist(x.id),R=tRIR(e),Ls=loads(e),MAXR=S.pr
   const caps=h.slice(0,3).map(s=>capOf(s.sets)).filter(v=>v>0),cap=caps.length>1?.65*caps[0]+.35*caps[1]:caps[0];
   const plateau=caps.length>=3&&caps[0]<=caps[2]*1.01&&caps[1]<=caps[2]*1.01,pl=plateau?' Plateau: no strength gain in 3 sessions. Consider one extra set or a swap.':'';
   let r,w,why;
-  if(easy){r=x.lo;w=lastW+e.inc;why='up'}else if(minR<x.lo){r=x.lo;w=lastW;why='low'}else{r=Math.min(x.hi,minR+1);w=lastW;why='rep'}
+  if(easy){r=x.lo;w=lastW+e.inc;why='up'}else if(minR<x.lo){r=Math.min(x.lo,minR+1);w=lastW;why='low'}else{r=Math.min(x.hi,minR+1);w=lastW;why='rep'}
   const fit=cap/(1+(r+R)/30);
   if(fit>w+e.inc*1.5){w=Math.min(fit,lastW*1.075+e.inc);why='jump'}else if(minR<x.lo&&fit<w*.92){w=fit;why='grind'}
-  const prevLow=h[1]&&Math.min(...h[1].sets.map(s=>s.r))<x.lo;if(minR<x.lo&&prevLow){w=lastW*.9;r=x.lo;why='reset'}
+  const prevMin=h[1]?Math.min(...h[1].sets.map(s=>s.r)):99,prevLow=prevMin<x.lo,sameW=h[1]&&Math.max(...h[1].sets.map(s=>s.w||0))===lastW;if(minR<x.lo&&prevLow&&!(sameW&&minR>prevMin)&&!(h[1]&&Math.max(...h[1].sets.map(s=>s.w||0))<lastW)){w=lastW*.9;r=x.lo;why='reset'}
   let nxt=null;
   if(!Ls)w=rnd(w,e.inc);
   else{const max=Ls[Ls.length-1];
@@ -733,12 +744,12 @@ function suggest(x){const e=X[x.id],h=hist(x.id),R=tRIR(e),Ls=loads(e),MAXR=S.pr
       return{w:max,r:rr,rir:R,maxed:true,buy:{impl:implName(e),kg:buy},cap,note:`${fmtN(max)} kg is your heaviest ${implName(e)}, so you progress with reps now: ${rr} per set (up to ${MAXR}). A ${fmtN(buy)} kg ${implName(e)} would let you keep adding load.`}}
     if(why==='up'||why==='jump'){const below=[...Ls].reverse().find(v=>v<=w+.01)??Ls[0];
       if(below<=lastW+.01){nxt=Ls.find(v=>v>lastW+.01);const rAt=nxt?Math.floor((cap/nxt-1)*30-R):0;
-        if(nxt&&rAt>=x.lo-2){w=nxt;r=Math.max(1,Math.min(x.hi,rAt));why='step'}else{w=lastW;r=Math.min(x.hi+6,maxR+1);why='bridge'}}
+        if(nxt&&rAt>=Math.min(x.lo-2,4)){w=nxt;r=Math.max(3,Math.min(x.hi,rAt));why='step'}else{w=lastW;r=Math.min(MAXR,maxR+1);why='bridge'}}
       else w=below}
     else w=[...Ls].reverse().find(v=>v<=w+.01)??Ls[0]}
-  const txt={up:`You hit ${x.hi} reps on every set: up to ${fmtN(w)} kg, back to ${x.lo} reps.`,low:`Below ${x.lo} reps last time: stay at ${fmtN(w)} kg and aim for ${x.lo}+.`,rep:`Same ${fmtN(w)} kg, one more rep: ${r} reps per set.`,
+  const txt={up:`You hit ${x.hi} reps on every set: up to ${fmtN(w)} kg, back to ${x.lo} reps.`,low:`Stay at ${fmtN(w)} kg and aim for ${r} reps${r<x.lo?` (building to ${x.lo})`:''}.`,rep:`Same ${fmtN(w)} kg, one more rep: ${r} reps per set.`,
     jump:`Your estimated 1RM (${fmtK(cap)} kg) supports more: ${fmtN(w)} kg for ${r} reps at ${R} RIR.`,grind:`Last session was a grind: ${fmtN(w)} kg matches your current strength.`,reset:`Below ${x.lo} reps twice in a row: drop to ${fmtN(w)} kg and build back up.`,
-    step:`Moving up to your ${fmtN(w)} kg ${implName(e)}: aim for ${r} reps per set.`,bridge:`Your next ${implName(e)} (${fmtN(nxt||0)} kg) is a big jump: build to ${r} reps at ${fmtN(w)} kg first.`}[why];
+    step:`Moving up to your ${fmtN(w)} kg ${implName(e)}: aim for ${r} reps per set${r<x.lo?`, then add a rep each session until ${x.lo}`:''}.`,bridge:`Your next ${implName(e)} (${fmtN(nxt||0)} kg) is a big jump: build to ${r} reps at ${fmtN(w)} kg first.`}[why];
   return{w,r,rir:R,plateau,cap,note:txt+pl}}
 function autoreg(it,si){const e=X[it.id],st=it.sets[si],R=tRIR(e),s=it.sug||{};
   if(!e||!e.inc||!(st.w>0)||!st.r||!it.sets.slice(si+1).some(x=>!x.ok))return;
@@ -873,9 +884,9 @@ function planSummary(p){const P=gen(p),v=planVol(P),w=p.w,tdee=estTDEE(p,w),t=go
   <div class=pv>${P.days.map(d=>`<div><b>${esc(d.name)}</b><span>${d.ex.map(x=>esc(X[x.id].n)).join(' · ')}</span></div>`).join('')}</div>`}
 
 function vToday(){if(S.active)return vActive();const P=S.program,di=S.next%P.days.length,d=P.days[di],last=S.sessions[S.sessions.length-1],t=targets(),ft=dayTot(today());
-  const mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));const wk=S.sessions.filter(s=>s.date>=ymd(mon)).length,st=deloadOn()?[]:stalled();
+  const mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));const wk=S.sessions.filter(s=>s.date>=ymd(mon)).length,st=deloadOn()||blockInfo().due?[]:stalled();
   const TM=S.todayMin&&S.todayMin.d===today()?S.todayMin.m:0,ex=TM?fitToday(d.ex.filter(x=>X[x.id]).map(x=>({...x})),TM):d.ex.filter(x=>X[x.id]),sets=ex.reduce((a,x)=>a+x.sets,0),mins=Math.round(sessSecs(ex)/60/5)*5;
-  const banners=`${backupDue()?`<section class=banner><b>Time for your backup</b><p class=mute>Save a copy of your data.</p><div class=daytools><button class=btn data-act=dl>Back up now</button><button class="ghost sm" data-act=bsnooze>Tomorrow</button></div></section>`:''}${deloadOn()?`<section class=banner><b>Deload week</b><p class=mute>Half the sets at about 10% lighter, until ${fmtD(addDays(S.deload,7))}.</p><button class="ghost sm" data-act=deloadoff>End deload</button></section>`:st.length>=3?`<section class=banner><b>Recovery check</b><p class=mute>${st.length} lifts stalled. A lighter week may help.</p><button class="ghost sm" data-act=deload>Start a deload week</button></section>`:''}`;
+  const banners=`${backupDue()?`<section class=banner><b>Time for your backup</b><p class=mute>Save a copy of your data.</p><div class=daytools><button class=btn data-act=dl>Back up now</button><button class="ghost sm" data-act=bsnooze>Tomorrow</button></div></section>`:''}${deloadOn()?`<section class=banner><b>${comeback()?'Welcome back':plannedDeload()&&!(S.deload&&daysAgo(S.deload)<7)?'Lighter week (planned)':'Deload week'}</b><p class=mute>${comeback()?'First session after a break: half the sets, about 10% lighter. Then back to normal.':'Half the sets, about 10% lighter.'}</p><button class="ghost sm" data-act=deloadoff>Train normally</button></section>`:st.length>=3?`<section class=banner><b>Recovery check</b><p class=mute>${st.length} lifts stalled. A lighter week may help.</p><button class="ghost sm" data-act=deload>Start a deload week</button></section>`:''}`;
   return`<section class="card hero today"><div class=th><p class=kick>Day ${di+1} of ${P.days.length}</p><span class=wkpill>${wk}/${S.profile.days} this week</span></div>
   <h2>${esc(d.name)}</h2>
   ${ex.length?`<div class=tstats><div><b>${ex.length}</b><span>exercises</span></div><div><b>${sets}</b><span>sets</span></div><div class=tmin data-act=short role=button tabindex=0 aria-label="Change time for today"><b>~${mins}</b><span>min ✎</span></div></div>
@@ -922,7 +933,7 @@ function vActive(){const A=S.active,tot=A.items.reduce((a,x)=>a+x.sets.length,0)
   <div class=endrow><button class=big data-act=finish>Finish workout</button><button class=ghost data-act=cancel>Discard workout</button></div>`}
 
 function vPlan(){const P=S.program,p=S.profile;
-  return`<section class="card hero"><p class=kick>${P.days.length} days/week · ${GOAL[p.goal]} · block ${blockInfo().n}, week ${blockInfo().wk} of ${BLOCK_WEEKS}</p><h2>Your program</h2><p class=invline><b>Equipment:</b> ${esc(invText(p.inv))} <button class="ghost sm" data-act=equip>Edit</button></p>
+  return`<section class="card hero"><p class=kick>${P.days.length} days/week · ${GOAL[p.goal]} · block ${blockInfo().n} · ${esc(phaseName(p))} · week ${blockInfo().wk}/${BLOCK_WEEKS}${blockInfo().wk===BLOCK_WEEKS&&S.prefs.planDeload!==false?' (lighter)':''}</p><h2>Your program</h2><p class=invline><b>Equipment:</b> ${esc(invText(p.inv))} <button class="ghost sm" data-act=equip>Edit</button></p>
   <div class=progopts><label class=lbl>Split<select id=psplit>${Object.entries(SPLITS[p.days]||{}).map(([k,[l]])=>`<option value=${k} ${splitOf(p)[0]===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
   <label class=lbl>Supersets<select id=pss><option value=1 ${P.ss?'selected':''}>On · faster</option><option value=0 ${P.ss?'':'selected'}>Off</option></select></label></div>
   
@@ -1068,7 +1079,9 @@ const HELP=[
 ['Warm-up','Before your first push, pull and leg lift, do the light warm-up sets shown (not counted).'],
 ['Customize','Settings → Workout settings: days, minutes, split, supersets, weekly volume, rep ranges, rest times, RIR targets, failure, partials, warm-ups and timer. Changing days, minutes, split, supersets or volume rebuilds your program; your history stays. Short on time? Tap the minutes on Today to fit just that workout into 20, 30 or 45 minutes.'],
 ['How weights go up','Hit the top of the rep range on every set and the weight goes up next time; otherwise add a rep. Weights always match what you own. When you max out your heaviest weight, Kaizen adds reps (up to 30), then a harder variation, then suggests what to buy.'],
-['Training blocks','Your exercises stay the same for 6 weeks so progress can be tracked. After each block Kaizen offers to swap isolation exercises for new variations. Main lifts stay.'],
+['Breaks and new equipment','Missed a week? Only weeks you train count toward a block, so the block simply pauses. After 2+ weeks off, your first session back is lighter (half the sets, ~10% less weight), then normal progression resumes. Bought a heavier weight? Tick it in My equipment. Kaizen moves you up once your current reps show you can handle it, and keeps adding reps until then. Unlogged food days are simply left out of your calorie calculations.'],
+['Long-term plan','Training runs in 6-week blocks: 5 progressive weeks, then a lighter week (half the sets, ~10% lighter; tap "Train normally" to skip). At the end of each block Kaizen shows what changes next: the rep-range phase rotates (Base 6–10, Volume 8–12, Strength 5–8 on main lifts), muscles that stopped progressing get +2 weekly sets, muscles going backwards get fewer, and you move up a level as your training age grows. You can also swap accessories for new variations. Main lifts stay, so progress keeps building for years.'],
+
 ['Deloads','If several lifts stall for 3 sessions, Kaizen suggests a lighter week: half the sets, about 10% less weight. Optional.'],
 ['Pain','Stop an exercise that hurts in a joint. Muscle burn is normal; joint pain is not. Add the area under Settings → Exercises to avoid. For pain that lasts, see a doctor or physiotherapist.'],
 ['Muscle score','Out of 10. Up to 6 points from weekly hard sets over the last 2 weeks (target 10–20). Up to 4 points from your strength trend over 6 weeks. It measures training, not muscle size. Compound lifts count half a set for helper muscles.'],
@@ -1593,16 +1606,40 @@ function mpFinish(){const m=MP;clearInterval(mpInt);mpInt=null;MP=null;try{mpLoc
 function mpStop(){clearInterval(mpInt);mpInt=null;try{mpLock&&mpLock.release()}catch(e){}mpLock=null;const m=MP;MP=null;
   if(m&&m.done>=60){S.mob=S.mob||[];S.mob.push({date:today(),f:m.f,min:Math.round(m.done/60)});save()}closeM();render()}
 
+/* ---------- Long-term plan: 6-week blocks that adapt for years ----------
+   Each block: 5 progressive weeks + 1 lighter week. Between blocks Kaizen
+   (1) rotates rep-range phases (periodization helps strength; Moesgaard 2022),
+   (2) adds sets only to muscles that stalled, from your own baseline (Scarpelli 2022),
+   (3) moves you up an experience level as your training age grows,
+   (4) optionally rotates accessory exercises (Kassiano 2022). */
+const PHASES={hyp:[{n:'Base',c:[6,10],i:[10,15]},{n:'Volume',c:[8,12],i:[12,20]},{n:'Strength',c:[5,8],i:[8,12]}],str:[{n:'Base',c:[4,6],i:[8,12]},{n:'Volume',c:[6,8],i:[10,15]},{n:'Peak',c:[3,5],i:[6,10]}]};
+const phaseName=p=>((PHASES[p.goal==='str'?'str':'hyp'][p.phase||0])||{}).n||'Base';
+function muscleTrend(m,from){const ses=S.sessions.filter(x=>x.date>=from);if(ses.length<4)return null;const half=Math.floor(ses.length/2),best=list=>{const v={};list.forEach(se=>se.items.forEach(it=>{const e=X[it.id];if(!e||e.m!==m||e.k!=='c'&&e.k!=='i')return;it.sets.forEach(st=>{if(st.ok===false||!st.r)return;const w=+st.w||0;if(!w&&e.inc)return;const v1=w?e1r(w,+st.r,+st.rir||0):(+st.r);v[it.id]=Math.max(v[it.id]||0,v1)})}));return v};
+  const a=best(ses.slice(0,half)),b=best(ses.slice(half)),ch=Object.keys(a).filter(k=>b[k]).map(k=>b[k]/a[k]-1);return ch.length?mean(ch):null}
+function trainingAge(){if(!S.sessions.length)return{months:0,n:0};const first=S.sessions.reduce((a,x)=>x.date<a?x.date:a,S.sessions[0].date);return{months:daysAgo(first)/30.4,n:S.sessions.length}}
+function planNext(){const p=S.profile,b=S.block||{start:today(),n:1},ses=S.sessions.filter(x=>x.date>=b.start).length,exp=ses/(p.days*(BLOCK_WEEKS-1)),notes=[],vadj={...(p.vadj||{})};
+  const np={...p,phase:((p.phase||0)+1)%3};if(!p.repC&&!p.repI)notes.push(`Phase: ${phaseName(np)} (${(PHASES[p.goal==='str'?'str':'hyp'][np.phase]).c.join('–')} reps on main lifts)`);
+  if(exp>=.75)Object.keys(M).forEach(m=>{const t=muscleTrend(m,b.start);if(t==null)return;if(t<.01&&(vadj[m]||0)<6){vadj[m]=(vadj[m]||0)+2;notes.push(`${M[m]}: +2 sets/week (stalled)`)}else if(t<-.04&&(vadj[m]||0)>-4){vadj[m]=(vadj[m]||0)-2;notes.push(`${M[m]}: −2 sets/week (recovering)`)}});
+  else notes.push('Same volume: aim to finish more sessions this block');
+  np.vadj=vadj;const ta=trainingAge();if(p.exp==='beg'&&ta.months>=9&&ta.n>=70){np.exp='int';notes.push('Level up: intermediate (more sets)')}else if(p.exp==='int'&&ta.months>=36&&ta.n>=300){np.exp='adv';notes.push('Level up: advanced')}
+  return{np,notes}}
+function startBlock(rotate){const {np}=planNext(),old=new Set(S.program.days.flatMap(d=>d.ex.map(x=>x.id)));if(rotate)np.rot=(+np.rot||0)+1;S.profile=np;S.program=gen(np);S.next=0;
+  S.block={start:today(),n:(S.block?S.block.n:1)+1};const now=S.program.days.flatMap(d=>d.ex.map(x=>x.id)),neu=[...new Set(now.filter(id=>!old.has(id)))].map(id=>X[id].n);save();render();
+  modal(`<h3>Block ${S.block.n} started</h3><p class=mute>${esc(phaseName(np))} phase · 6 weeks</p>${neu.length?`<h4>New exercises</h4><div class=dsum>${neu.map(n=>`<div><span>${esc(n)}</span></div>`).join('')}</div>`:''}<div class=stack2><button class=btn data-act=close>Let's go</button></div>`)}
+
 /* ---------- training blocks: keep main lifts, vary accessories systematically ---------- */
 const BLOCK_WEEKS=6;
-function blockInfo(){if(!S.block)S.block={start:(S.sessions[0]&&S.sessions[0].date)||today(),n:1};const wk=Math.floor(daysAgo(S.block.start)/7)+1,ses=S.sessions.filter(x=>x.date>=S.block.start).length;
-  return{n:S.block.n,wk:Math.min(wk,BLOCK_WEEKS),due:wk>BLOCK_WEEKS&&ses>=S.profile.days*4}}
+// Block weeks count only weeks you trained in, so a sick week or holiday pauses the block instead of eating into it.
+const monOf=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return ymd(x)};
+function blockInfo(){if(!S.block)S.block={start:(S.sessions[0]&&S.sessions[0].date)||today(),n:1};const cur=monOf(today()),ses=S.sessions.filter(x=>x.date>=S.block.start),
+  done=new Set(ses.map(x=>monOf(x.date)).filter(w=>w<cur)).size,wk=done+1;
+  return{n:S.block.n,wk:Math.min(wk,BLOCK_WEEKS),due:done>=BLOCK_WEEKS&&ses.length>=S.profile.days*4}}
 function rotatePlan(){const ch=[];S.program.days.forEach(d=>{const used=new Set(d.ex.map(x=>x.id));d.ex=d.ex.map(x=>{const e=X[x.id];if(!e||e.custom||e.k!=='i')return x;
   const NOROT=['kbws','kbhalo','towel','sissy','spanish'],fam=q=>q.req[0]||'bw',all=pool(e.m,'i',S.profile.eq),idx=all.findIndex(a=>a.id===e.id),order=[];for(let j=1;j<=all.length;j++){const c=all[(idx+j)%all.length];if(c.id!==e.id&&!used.has(c.id)&&!NOROT.includes(c.id))order.push(c)}const alt=order.find(c=>fam(c)===fam(e))||order[0]||null;
   if(!alt)return x;used.add(alt.id);ch.push([e.n,alt.n]);const sl=slot(alt,S.profile,(S.profile.prio||[]).includes(alt.m));return{...sl,sets:x.sets,rest:x.rest}})});return ch}
 function engBanner(){return S.program&&S.program.eng!==2&&!S.prefs.engAsk?`<section class=banner><b>Smarter program available</b><p class=mute>Volume tuned to your time, supersets, warm-ups.</p><div class=daytools><button class=btn data-act=rebuild>Update</button><button class="ghost sm" data-act=rebuildno>Not now</button></div></section>`:''}
-function blockBanner(){const b=blockInfo();if(!b.due)return'';
-  return`<section class=banner><b>Block ${b.n} complete</b><p class=mute>Swap accessories for new variations? Main lifts stay.</p><div class=daytools><button class=btn data-act=blkrot>Refresh accessories</button><button class="ghost sm" data-act=blkkeep>Keep my exercises</button></div></section>`}
+function blockBanner(){const b=blockInfo();if(!b.due)return'';const {notes}=planNext();
+  return`<section class=banner><b>Block ${b.n} complete · next block</b><ul class=why>${notes.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class=daytools><button class=btn data-act=blkrot>Start with new accessories</button><button class="ghost sm" data-act=blkkeep>Same exercises</button></div></section>`}
 
 /* ---------- supplements: your saved list, ticked off each day ---------- */
 const WHEN={morning:'Morning',pre:'Pre-workout',post:'Post-workout',evening:'Evening',any:'Any time'};
@@ -1691,7 +1728,7 @@ function wizSync(){if(!W)return;const k=STEPS[W.i],f=$('#main');
 function wizNext(){wizSync();const k=STEPS[W.i],p=W.p;
   if(k==='body'&&(!(p.age>=14&&p.age<=90)||!(p.h>=120&&p.h<=230)||!(p.w>=30&&p.w<=300))){toast('Check your age, height and weight.');return}
   if(W.i<STEPS.length-1){W.i++;render();scrollTo(0,0);return}
-  const prof={sex:p.sex,age:+p.age,h:+p.h,w:+p.w,goal:p.goal,exp:p.exp,days:+p.days,len:+p.len,inv:p.inv||presetInv('none'),eq:tokens(p.inv),act:+p.act,prio:(p.prio||[]).slice(0,2),split:p.split||null,ss:p.ss??null};
+  const prof={sex:p.sex,age:+p.age,h:+p.h,w:+p.w,goal:p.goal,exp:p.exp,days:+p.days,len:+p.len,inv:p.inv||presetInv('none'),eq:tokens(p.inv),act:+p.act,prio:(p.prio||[]).slice(0,2),split:p.split||null,ss:p.ss??null,vadj:p.vadj||{},phase:p.phase||0,rot:p.rot||0,repC:p.repC,repI:p.repI,restC:p.restC,restI:p.restI,volx:p.volx};
   if(S){S.profile=prof;if(W.rebuild){S.program=gen(prof);S.next=0;S.active=null;S.block={start:today(),n:1}}else fixProgram()}
   else{S={v:2,profile:prof,program:null,next:0,active:null,bw:[{d:today(),kg:prof.w}],sessions:[],custom:[],prefs:{autoRest:true,rirC:2,rirI:1,excl:[],backupEvery:7},food:{},foods:[],created:Date.now()};rebuildEx();S.program=gen(prof);migrate()}
   const reb=!W||W.rebuild;W=null;tab='today';save();render();scrollTo(0,0);toast(reb?'Your plan is ready.':'Profile saved.')}
@@ -1722,9 +1759,8 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   case'goff':modal(`<h3>Disconnect Google</h3><p class=mute>Your data stays on this phone.</p><div class=stack2><button class=btn data-act=goff1>Disconnect</button>${gLive()?'<button class="ghost danger" data-act=goff2>Delete from Drive and disconnect</button>':''}<button class=ghost data-act=close>Cancel</button></div>`);break;
   case'goff2':try{const f=await gFind();if(f)await gApi(`${GAPI}/drive/v3/files/${f.id}`,{method:'DELETE'})}catch(e){toast("Couldn't delete from Drive. Try again later.");break}
   case'goff1':{const t=G.tok;if(t)fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST'}).catch(()=>{});G={};gSave();gState='idle';closeM();render();toast(a==='goff2'?'Deleted from Drive and disconnected.':'Disconnected from Google.');break}
-  case'blkrot':{const ch=rotatePlan();S.block={start:today(),n:(S.block?S.block.n:1)+1};save();render();
-    modal(`<h3>Block ${S.block.n} ready</h3><p class=mute>${ch.length?'':'No alternatives for your equipment.'}</p>${ch.length?`<div class=dsum>${ch.map(([a,b2])=>`<div><span>${esc(a)}</span><b>→ ${esc(b2)}</b></div>`).join('')}</div>`:''}<div class=stack2><button class=btn data-act=close>Got it</button></div>`);break}
-  case'blkkeep':S.block={start:today(),n:(S.block?S.block.n:1)+1};save();render();toast('New block started with the same exercises.');break;
+  case'blkrot':startBlock(true);break;
+  case'blkkeep':startBlock(false);break;
   case'ntab':ntab=b.dataset.t;render();break;
   case'stick':if(ev.target.closest('[data-act=sedit]'))break;suppToggle(b.dataset.id,b.dataset.d);render();break;
   case'sedit':ev.stopPropagation();suppSheet(b.dataset.id);break;
@@ -1763,7 +1799,7 @@ document.addEventListener('click',async ev=>{if(W&&ev.target.matches('.wiz input
   case'preset':if(W){W.p.inv=presetInv(b.dataset.p);W.p.eq=tokens(W.p.inv);render()}break;
   case'pick':S.next=i;save();render();break;
   case'deload':S.deload=today();save();render();toast('Deload week started.');break;
-  case'deloadoff':S.deload=null;save();render();break;
+  case'deloadoff':{const wasCb=comeback()&&!(S.deload&&daysAgo(S.deload)<7);S.deload=null;if(wasCb)S.cbSkip=S.sessions.reduce((a,x)=>x.date>a?x.date:a,'');else if(S.block)S.block.noDl=true;save();render();break}
   case'start':{wkPrime();nAsk();const di=S.next%S.program.days.length,d=S.program.days[di],dl=deloadOn();if(!d.ex.length){toast('Add exercises to this day first.');return}
     S.active={day:di,name:d.name,start:Date.now(),deload:dl,items:((S.todayMin&&S.todayMin.d===today())?fitToday(d.ex.filter(x=>X[x.id]).map(x=>({...x})),S.todayMin.m):d.ex.filter(x=>X[x.id])).map(x=>{const sug=suggest(x),e=X[x.id];if(dl){if(sug.w&&e.inc)sug.w=rnd(sug.w*.9,e.inc);sug.note='Deload: lighter weight, fewer sets, leave 3+ reps in reserve.'}
       return{id:x.id,lo:x.lo,hi:x.hi,rest:x.rest,ss:x.ss||null,note:x.note||'',sug,sets:Array.from({length:dl?Math.max(1,Math.ceil(x.sets/2)):x.sets},(_,si,arr)=>({w:e.band?0:null,band:e.band?sug.band:undefined,r:null,rir:(!dl&&S.prefs.fail!==false&&e.k==='i'&&si===(dl?Math.max(1,Math.ceil(x.sets/2)):x.sets)-1)?0:(sug.rir??2),ok:false}))}})};S.todayMin=null;save();render();scrollTo(0,0);break}
