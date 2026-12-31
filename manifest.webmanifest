@@ -1,7 +1,7 @@
 {
- "name": "Zing AI · Kaizen",
- "short_name": "Zing AI",
- "description": "AI personal trainer, muscle recovery, and nutrition coach",
+ "name": "Kaizen",
+ "short_name": "Kaizen",
+ "description": "Personal trainer and nutrition coach",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
