@@ -1,12 +1,12 @@
 {
- "name": "Kaizen",
- "short_name": "Kaizen",
- "description": "Training and nutrition coach",
+ "name": "Zing AI · Kaizen",
+ "short_name": "Zing AI",
+ "description": "AI personal trainer, muscle recovery, and nutrition coach",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#0b0c0e",
- "theme_color": "#0b0c0e",
+ "background_color": "#08090c",
+ "theme_color": "#08090c",
  "icons": [
   {
    "src": "icon-192.png",
